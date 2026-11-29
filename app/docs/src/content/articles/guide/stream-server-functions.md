@@ -15,6 +15,12 @@ import { EFFRONT } from "./effront";
 import { storiesAfter } from "./feed-data";
 
 export const streamFeed = EFFRONT.ServerFn.make({
+  output: Schema.Struct({
+    id: Schema.Natural,
+    title: Schema.String,
+    summary: Schema.String,
+    detail: Schema.String,
+  }),
   input: Schema.Struct({ after: Schema.Natural }),
   handler: ({ after }) =>
     Effect.succeed(

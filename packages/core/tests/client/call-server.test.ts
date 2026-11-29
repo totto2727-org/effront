@@ -4,6 +4,7 @@ import { HttpClient } from "effect/http";
 import { vi } from "vitest";
 import { encodeReply } from "@vitejs/plugin-rsc/browser";
 
+import { ServerFnCodecs } from "../../src/client/server-fn-codec";
 import { BrowserEffectRunner } from "../../src/client/browser-effect-runner";
 import { type BrowserRender, BrowserRenderer } from "../../src/client/browser-renderer";
 import { FlightClient, FlightLoadError } from "../../src/client/flight-client";
@@ -94,7 +95,10 @@ const listen = Effect.fnUntraced(function* (
 ) {
   const installed = yield* Deferred.make<void>();
   const callServerLayer = Layer.effectDiscard(
-    installCallServer.pipe(Effect.andThen(Deferred.succeed(installed, undefined))),
+    installCallServer.pipe(
+      Effect.provideService(ServerFnCodecs, async () => undefined),
+      Effect.andThen(Deferred.succeed(installed, undefined)),
+    ),
   ).pipe(Layer.provideMerge(dependencies));
   const running = yield* Layer.launch(callServerLayer).pipe(Effect.forkScoped);
   yield* Effect.raceFirst(Deferred.await(installed), Fiber.join(running));

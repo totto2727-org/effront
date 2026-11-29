@@ -120,6 +120,8 @@ import { Effect, Schema } from "effect";
 import { RequestEFFRONT, RequestInfo } from "./request-scope";
 
 export const recordRequest = RequestEFFRONT.ServerFn.make({
+  output: Schema.Void,
+  formInput: 0,
   input: Schema.fromFormData(Schema.Struct({})),
   handler: Effect.fn("recordRequest")(function* () {
     const info = yield* RequestInfo;

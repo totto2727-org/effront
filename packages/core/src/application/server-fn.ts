@@ -18,6 +18,8 @@ type ServerFnInvocation<ApplicationServices> = {
       ServerFnInputError | ServerFnOperationError,
       ApplicationServices
     >;
+    readonly decodeResult: (value: unknown) => Effect.Effect<unknown, Schema.SchemaError>;
+    readonly nativeFormEffect: ServerFnInvocation<ApplicationServices>[typeof ServerFnInvocationTypeId]["effect"];
     readonly identity: EFFRONTIdentity<ApplicationServices>;
     readonly middleware: ReadonlyArray<AnyMiddleware<ApplicationServices>>;
   };
@@ -28,6 +30,7 @@ type ServerFnInvocationMatch<ApplicationServices> =
   | { readonly _tag: "IdentityMismatch" }
   | {
       readonly _tag: "Match";
+      readonly decodeResult: (value: unknown) => Effect.Effect<unknown, Schema.SchemaError>;
       readonly effect: Effect.Effect<
         unknown,
         ServerFnInputError | ServerFnOperationError,
@@ -37,8 +40,8 @@ type ServerFnInvocationMatch<ApplicationServices> =
     };
 
 type ServerFnInput<Services> =
-  | Schema.ConstraintDecoder<unknown, Services>
-  | ReadonlyArray<Schema.ConstraintDecoder<unknown, Services>>;
+  | Schema.ConstraintCodec<unknown, unknown, Services, never>
+  | ReadonlyArray<Schema.ConstraintCodec<unknown, unknown, Services, never>>;
 
 type ServerFnArguments<Input, Side extends "Type" | "Encoded"> =
   Input extends ReadonlyArray<Schema.Constraint>
@@ -51,19 +54,45 @@ type ServerFnArguments<Input, Side extends "Type" | "Encoded"> =
       ? [Input[Side]]
       : never;
 
+type AcceptsNativeForm<S extends Schema.Constraint> = [S["Encoded"]] extends [FormData]
+  ? FormData extends S["Encoded"]
+    ? FormData extends S["Type"]
+      ? false
+      : [Extract<S["Type"], FormData>] extends [never]
+        ? true
+        : false
+    : false
+  : false;
+
+type FormPosition<Input> = [Input] extends [readonly Schema.Constraint[]]
+  ? {
+      [K in keyof Input]: K extends `${infer I extends number}`
+        ? Input[K] extends Schema.Constraint
+          ? AcceptsNativeForm<Input[K]> extends true
+            ? I
+            : never
+          : never
+        : never;
+    }[number]
+  : [Input] extends [Schema.Constraint]
+    ? AcceptsNativeForm<Input> extends true
+      ? 0
+      : never
+    : never;
+
+type CallerArguments<Args extends readonly unknown[], Form> = {
+  [K in keyof Args]: K extends `${infer I extends number}`
+    ? Args[K] | (I extends Form ? FormData : never)
+    : Args[K];
+};
+
 interface ServerFunction<
   Args extends ReadonlyArray<unknown>,
   Output,
   ApplicationServices,
 > extends EFFRONTMember<ApplicationServices, "ServerFn"> {
-  (...args: Args): Promise<ServerFnWireValue<Output>>;
+  (...args: Args): Promise<Output>;
 }
-
-type ServerFnWireValue<Output> = [Output] extends [never]
-  ? Output
-  : [Output] extends [Stream.Stream<infer Value, infer _Error, infer _Services>]
-    ? ReadableStream<Value>
-    : Output;
 
 type ValidateServerFnOutput<Output, Services> = [Output] extends [never]
   ? unknown
@@ -77,26 +106,56 @@ type ValidateServerFnOutput<Output, Services> = [Output] extends [never]
       ? unknown
       : { readonly "A Server Function cannot mix Stream and non-stream results": never };
 
-type ServerFnOptions<Input, Output, Error, Services> = {
-  readonly handler: (
-    ...args: ServerFnArguments<Input, "Type">
-  ) => Effect.Effect<Output, Error, Services>;
-} & ([Input] extends [readonly []] ? { readonly input?: Input } : { readonly input: Input });
+type BrowserInput<Input> = Input extends readonly Schema.Constraint[]
+  ? { readonly [K in keyof Input]: BrowserInput<Input[K]> }
+  : Input extends Schema.Constraint
+    ? Schema.ConstraintCodec<Input["Type"], Input["Encoded"], unknown, never>
+    : never;
+
+type ServerFnOutputSchema<Services> = Schema.ConstraintCodec<unknown, unknown, never, Services>;
+
+type ServerFnResultType<Result, Output> = [Output] extends [never]
+  ? never
+  : Output extends Stream.Stream<unknown, unknown, unknown>
+    ? ReadableStream<Result>
+    : Result;
 
 export type ServerFnFactory<ApplicationServices, AvailableServices> = {
   readonly make: <
-    const Input extends ServerFnInput<AvailableServices> = readonly [],
+    const Input extends ServerFnInput<AvailableServices>,
+    Result extends ServerFnOutputSchema<AvailableServices>,
     Output = never,
     Error = never,
+    const Form extends FormPosition<Input> = never,
   >(
-    options: ServerFnOptions<Input, Output, Error, AvailableServices> &
-      ValidateServerFnOutput<Output, AvailableServices>,
-  ) => ServerFunction<ServerFnArguments<Input, "Encoded">, Output, ApplicationServices>;
+    options: {
+      readonly input: Input;
+      readonly output: Result;
+      readonly formInput?: Form;
+      readonly clientInput?: BrowserInput<NoInfer<Input>>;
+      readonly clientOutput?: Schema.ConstraintCodec<
+        NoInfer<Result>["Type"],
+        NoInfer<Result>["Encoded"],
+        never,
+        unknown
+      >;
+      readonly handler: (
+        ...args: ServerFnArguments<Input, "Type">
+      ) => Effect.Effect<Output, Error, AvailableServices>;
+    } & ValidateServerFnOutput<Output, AvailableServices> &
+      ([Output] extends [Result["Type"] | Stream.Stream<Result["Type"], unknown, AvailableServices>]
+        ? unknown
+        : { readonly "The handler result must match the output schema": never }),
+  ) => ServerFunction<
+    CallerArguments<ServerFnArguments<Input, "Type">, Form>,
+    ServerFnResultType<Result["Type"], Output>,
+    ApplicationServices
+  >;
 };
 
 export const isServerFnStream = <Services>(
   value: unknown,
-): value is Stream.Stream<unknown, never, Services> => Stream.isStream(value);
+): value is Stream.Stream<unknown, unknown, Services> => Stream.isStream(value);
 
 const directInvocationError = () =>
   new TypeError(
@@ -111,6 +170,7 @@ const isServerFnInvocation = <ApplicationServices>(
 export const matchServerFnInvocation = <ApplicationServices>(
   value: unknown,
   identity: EFFRONTIdentity<ApplicationServices>,
+  nativeForm = false,
 ): ServerFnInvocationMatch<ApplicationServices> => {
   if (!isServerFnInvocation<ApplicationServices>(value)) {
     return { _tag: "Native" };
@@ -123,38 +183,73 @@ export const matchServerFnInvocation = <ApplicationServices>(
     return { _tag: "IdentityMismatch" };
   }
 
-  return { _tag: "Match", effect: metadata.effect, middleware: metadata.middleware };
+  return {
+    _tag: "Match",
+    effect: nativeForm ? metadata.nativeFormEffect : metadata.effect,
+    decodeResult: metadata.decodeResult,
+    middleware: metadata.middleware,
+  };
 };
 
 export const makeServerFnFactory = <ApplicationServices, AvailableServices>(
   identity: EFFRONTIdentity<ApplicationServices>,
   middleware: ReadonlyArray<AnyMiddleware<ApplicationServices>>,
 ): ServerFnFactory<ApplicationServices, AvailableServices> => ({
-  make: ({ input = [], handler }) => {
-    const schemas = Array.ensure<Schema.ConstraintDecoder<unknown, AvailableServices>>(input);
+  make: ({ input, output, formInput, handler }) => {
+    const schemas =
+      Array.ensure<Schema.ConstraintCodec<unknown, unknown, AvailableServices, never>>(input);
     const decode = Schema.decodeUnknownEffect(Schema.Tuple(schemas));
-    const serverFunction = (...untrustedArgs: ServerFnArguments<typeof input, "Encoded">) => {
+    const decodeResult = Schema.decodeUnknownEffect(output);
+    const encodeNative = Schema.encodeUnknownEffect(
+      Schema.Tuple(
+        schemas.map((schema, index) => (index === formInput ? Schema.FormData : schema)),
+      ),
+    );
+    const encodeResult = Schema.encodeUnknownEffect(output);
+    const serverFunction = (...untrustedArgs: ReadonlyArray<unknown>) => {
       // Unary functions still ignore extra native arguments and decode undefined when omitted.
-      const effect = decode(Array.isArray(input) ? untrustedArgs : [untrustedArgs[0]]).pipe(
-        Effect.mapError(
-          (cause) =>
-            new ServerFnInputError({ detail: { message: cause.message, name: cause.name } }),
-        ),
-        Effect.flatMap((args: ReadonlyArray<unknown>) =>
-          // Array.ensure widens the input schemas to an array, so Tuple decoding loses the
-          // positional Type tuple. Successful decoding against those same schemas establishes
-          // the handler's argument types, but TypeScript cannot recover that relationship here.
-          handler(...(args as Parameters<typeof handler>)).pipe(
-            Effect.mapError((cause) => new ServerFnOperationError({ cause })),
+      const args = Array.isArray(input) ? untrustedArgs : [untrustedArgs[0]];
+      const run = (wire: ReadonlyArray<unknown>) =>
+        decode(wire).pipe(
+          Effect.mapError(
+            (cause) =>
+              new ServerFnInputError({ detail: { message: cause.message, name: cause.name } }),
           ),
-        ),
-      );
+          Effect.flatMap((args: ReadonlyArray<unknown>) =>
+            // Array.ensure widens the input schemas to an array, so Tuple decoding loses the
+            // positional Type tuple. Successful decoding against those same schemas establishes
+            // the handler's argument types, but TypeScript cannot recover that relationship here.
+            handler(...(args as Parameters<typeof handler>)).pipe(
+              Effect.flatMap(
+                (value): Effect.Effect<unknown, Schema.SchemaError, AvailableServices> =>
+                  isServerFnStream<AvailableServices>(value)
+                    ? Effect.succeed(Stream.mapEffect(value, (item) => encodeResult(item)))
+                    : encodeResult(value),
+              ),
+              Effect.mapError((cause) => new ServerFnOperationError({ cause })),
+            ),
+          ),
+        );
       const unavailable =
-        Promise.reject<ServerFnWireValue<Effect.Success<typeof effect>>>(directInvocationError());
+        Promise.reject<
+          ServerFnResultType<typeof output.Type, Effect.Success<ReturnType<typeof handler>>>
+        >(directInvocationError());
       void unavailable.catch(() => undefined);
 
       return Object.assign(unavailable, {
-        [ServerFnInvocationTypeId]: Object.freeze({ effect, identity, middleware }),
+        [ServerFnInvocationTypeId]: Object.freeze({
+          effect: Effect.suspend(() => run(args)),
+          nativeFormEffect: Effect.suspend(() => encodeNative(args)).pipe(
+            Effect.mapError(
+              (cause) =>
+                new ServerFnInputError({ detail: { message: cause.message, name: cause.name } }),
+            ),
+            Effect.flatMap(run),
+          ),
+          decodeResult,
+          identity,
+          middleware,
+        }),
       });
     };
 

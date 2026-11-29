@@ -49,6 +49,8 @@ import { Effect, Schema } from "effect";
 import { EditorEFFRONT } from "./effront";
 
 export const recordEdit = EditorEFFRONT.ServerFn.make({
+  output: Schema.Void,
+  formInput: 0,
   input: Schema.fromFormData(Schema.Struct({})),
   handler: () => Effect.logInfo("Editor action accepted"),
 });
