@@ -150,3 +150,12 @@ EFFRONT.ServerFn.make({
   formInput: 0,
   handler: () => Effect.void,
 });
+
+declare const uncertainForm: typeof Form | typeof Schema.FormData;
+EFFRONT.ServerFn.make({
+  input: uncertainForm,
+  output: Schema.Void,
+  // @ts-expect-error Every possible declaration at the marked position must be unambiguous.
+  formInput: 0,
+  handler: () => Effect.void,
+});

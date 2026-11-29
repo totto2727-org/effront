@@ -54,21 +54,29 @@ type ServerFnArguments<Input, Side extends "Type" | "Encoded"> =
       ? [Input[Side]]
       : never;
 
-type FormPosition<Schemas> = Schemas extends readonly Schema.Constraint[]
+type AcceptsNativeForm<S extends Schema.Constraint> = [S["Encoded"]] extends [FormData]
+  ? FormData extends S["Encoded"]
+    ? FormData extends S["Type"]
+      ? false
+      : [Extract<S["Type"], FormData>] extends [never]
+        ? true
+        : false
+    : false
+  : false;
+
+type FormPosition<Input> = [Input] extends [readonly Schema.Constraint[]]
   ? {
-      [K in keyof Schemas]: K extends `${infer I extends number}`
-        ? FormPosition<Schemas[K]> extends never
-          ? never
-          : I
+      [K in keyof Input]: K extends `${infer I extends number}`
+        ? Input[K] extends Schema.Constraint
+          ? AcceptsNativeForm<Input[K]> extends true
+            ? I
+            : never
+          : never
         : never;
     }[number]
-  : Schemas extends Schema.Constraint
-    ? [Schemas["Encoded"]] extends [FormData]
-      ? FormData extends Schemas["Type"]
-        ? never
-        : Extract<Schemas["Type"], FormData> extends never
-          ? 0
-          : never
+  : [Input] extends [Schema.Constraint]
+    ? AcceptsNativeForm<Input> extends true
+      ? 0
       : never
     : never;
 
