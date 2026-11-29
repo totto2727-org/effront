@@ -37,7 +37,6 @@ const restoreEnv = (): void => {
 };
 
 const unsetEnv = (name: string): void => {
-  // oxlint-disable-next-line unicorn/no-useless-undefined -- Vitest needs explicit undefined to unset the variable and restore it in the hook.
   vi.stubEnv(name, undefined);
 };
 

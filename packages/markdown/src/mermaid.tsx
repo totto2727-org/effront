@@ -24,7 +24,6 @@ const placeholder = <div className="mermaid" />;
  * @param {MermaidProps} props The original Comark Mermaid props.
  * @returns {ReactElement} A diagram with a server-rendered loading placeholder.
  */
-// oxlint-disable-next-line react/no-multi-comp -- Keep the browser-only component with the browser gate that renders beneath its Suspense boundary.
 export const Mermaid = (props: MermaidProps): ReactElement => {
   const diagram = createElement(BrowserMermaid, props);
   return <Suspense fallback={placeholder}>{diagram}</Suspense>;

@@ -21,7 +21,6 @@ export const useFeedRequest = (seed: Readonly<Story[]>): FeedRequest => {
   const [stories, setStories] = useState(seed);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
-  // oxlint-disable-next-line unicorn/no-useless-undefined -- React 19 requires an initial ref value before any request starts.
   const active = useRef<AbortController>(undefined);
   const lastId = stories.at(lastStory)?.id ?? initialCursor;
   const ended = lastId >= storyCount;

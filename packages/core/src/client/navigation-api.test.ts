@@ -16,7 +16,6 @@ describe("browser navigation", () => {
       replace: vi.fn<(url: string) => void>(),
     };
     vi.stubGlobal("location", location);
-    // oxlint-disable-next-line unicorn/no-useless-undefined -- The absent browser API is the behavior under test.
     vi.stubGlobal("navigation", undefined);
 
     return Effect.gen(function* () {
