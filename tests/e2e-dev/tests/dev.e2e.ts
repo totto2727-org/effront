@@ -3,6 +3,9 @@ import { readFile, rm, writeFile } from "node:fs/promises";
 // oxlint-disable-next-line rules/no-node-imports -- Use native paths for the watched fixture's content directory.
 import path from "node:path";
 
+import { NodeCrypto } from "@effect/platform-node-shared";
+import { Effect } from "effect";
+
 import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
@@ -28,8 +31,7 @@ const recordErrors = (page: Page): string[] => {
 
 type AddedPage = Readonly<{ file: string; url: string }>;
 
-const makeAddedPage = (): AddedPage => {
-  const run = `${process.pid}-${Math.trunc(performance.timeOrigin)}`;
+const makeAddedPage = (run: string): AddedPage => {
   const stem = `acceptance-added-${run}%20literal`;
   return {
     file: path.join(contentDirectory, "manual/guide", `${stem}.md`),
@@ -99,7 +101,7 @@ test("updates edited Markdown and discovers added and removed source pages in de
 }) => {
   test.setTimeout(testTimeout);
   const errors = recordErrors(page);
-  const added = makeAddedPage();
+  const added = makeAddedPage(Effect.runSync(NodeCrypto.make.randomUUIDv4));
   const original = await openManual(page);
   try {
     await editExistingPage(page, original);
