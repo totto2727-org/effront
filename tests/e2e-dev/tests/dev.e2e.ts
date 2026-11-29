@@ -101,6 +101,7 @@ test("updates edited Markdown and discovers added and removed source pages in de
 }) => {
   test.setTimeout(testTimeout);
   const errors = recordErrors(page);
+  // oxlint-disable-next-line rules/no-effect-runtime-run -- This independent Playwright test allocates its own unique fixture path before editing any files.
   const added = makeAddedPage(Effect.runSync(NodeCrypto.make.randomUUIDv4));
   const original = await openManual(page);
   try {
