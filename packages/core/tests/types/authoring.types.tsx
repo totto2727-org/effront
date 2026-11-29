@@ -215,6 +215,8 @@ void DayPage.component;
 void DayPage.paramsSchema;
 
 const CreateReport = EFFRONT.ServerFn.make({
+  formInput: 0,
+  output: Schema.Void,
   input: Schema.fromFormData(Schema.Struct({ title: Schema.NonEmptyString })),
   handler: ({ title }) => {
     const inferredTitle: string = title;
@@ -228,7 +230,6 @@ function DirectServerFnForm() {
   return <form action={CreateReport} />;
 }
 void DirectServerFnForm;
-// @ts-expect-error A Server Function accepts the Schema's encoded input, not its decoded output.
 void CreateReport({ title: "Incident report" });
 
 const ServiceEFFRONT = Application.effront<PageService>();
@@ -336,6 +337,7 @@ NarrowEFFRONT.Component.make({
   }),
 });
 NarrowEFFRONT.ServerFn.make({
+  output: Schema.Null,
   input: Schema.String,
   // @ts-expect-error LayoutService is not part of this application's declared contracts.
   // intentional invalid Effect fixture
@@ -345,6 +347,7 @@ NarrowEFFRONT.ServerFn.make({
   }),
 });
 NarrowEFFRONT.ServerFn.make({
+  output: Schema.Void,
   // @ts-expect-error LayoutService required by Schema decoding is outside this EFFRONT universe.
   input: ServiceSchema,
   handler: () => Effect.void,

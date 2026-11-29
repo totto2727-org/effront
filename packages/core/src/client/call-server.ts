@@ -6,6 +6,7 @@ import {
   setServerCallback,
 } from "@vitejs/plugin-rsc/browser";
 
+import { ServerFnCodecs, makeBrowserServerFnCodec } from "./server-fn-codec";
 import { BrowserEffectRunner } from "./browser-effect-runner";
 import { BrowserRenderer } from "./browser-renderer";
 import { FlightClient } from "./flight-client";
@@ -33,6 +34,11 @@ type ServerFnInvocation =
 type ServerFnRefreshSource = "Response" | "CurrentRoute";
 
 export const installCallServer = Effect.gen(function* () {
+  const lookup = yield* ServerFnCodecs;
+  const loadCodec = (id: string) =>
+    Effect.tryPromise({ try: () => lookup(id), catch: transportError }).pipe(
+      Effect.map((definition) => definition && makeBrowserServerFnCodec(definition)),
+    );
   const browserRenderer = yield* BrowserRenderer;
   const navigationApi = yield* NavigationApi;
   const run = yield* BrowserEffectRunner;
@@ -43,10 +49,28 @@ export const installCallServer = Effect.gen(function* () {
   const settleInvocation = (
     invocationResult: PromiseWithResolvers<unknown>,
     result: ServerFnResult,
+    codec: ReturnType<typeof makeBrowserServerFnCodec> | undefined,
   ) => {
     switch (result._tag) {
       case "Success":
-        invocationResult.resolve(result.value);
+        if (!codec) invocationResult.resolve(result.value);
+        else if (result.stream) {
+          invocationResult.resolve(
+            result.value.pipeThrough(
+              new TransformStream({
+                async transform(item, controller) {
+                  controller.enqueue(await Effect.runPromise(codec.decodeResult(item)));
+                },
+              }),
+            ),
+          );
+        } else {
+          invocationResult.resolve(
+            Effect.runPromise(
+              codec.decodeResult(result.value).pipe(Effect.mapError(transportError)),
+            ),
+          );
+        }
         return;
       case "Failure":
         invocationResult.reject(
@@ -93,8 +117,10 @@ export const installCallServer = Effect.gen(function* () {
           };
     const temporaryReferences = createTemporaryReferenceSet();
     const signal = yield* Effect.abortSignal;
+    const codec = yield* loadCodec(id);
+    const encoded = codec ? yield* codec.encodeArguments(args) : args;
     const body = yield* Effect.tryPromise({
-      try: () => encodeReply([...args], { signal, temporaryReferences }),
+      try: () => encodeReply([...encoded], { signal, temporaryReferences }),
       catch: (cause) => new ServerFnCallError({ cause, message: "Failed to encode arguments." }),
     });
     const resource = yield* flightClient
@@ -125,7 +151,7 @@ export const installCallServer = Effect.gen(function* () {
         message: "Server Function response was incomplete.",
       });
     }
-    settleInvocation(invocationResult, serverFnResult);
+    settleInvocation(invocationResult, serverFnResult, codec);
     // React registered its Action reactions before the request completed. Registering EFFRONT's
     // continuation after settlement lets React close that Action before the refresh Transition.
     yield* Effect.promise(() =>
@@ -173,8 +199,10 @@ export const installCallServer = Effect.gen(function* () {
   ) {
     const temporaryReferences = createTemporaryReferenceSet();
     const signal = yield* Effect.abortSignal;
+    const codec = yield* loadCodec(id);
+    const encoded = codec ? yield* codec.encodeArguments(args) : args;
     const body = yield* Effect.tryPromise({
-      try: () => encodeReply([...args], { signal, temporaryReferences }),
+      try: () => encodeReply([...encoded], { signal, temporaryReferences }),
       catch: (cause) => transportError(cause),
     });
     const resource = yield* flightClient
@@ -193,14 +221,14 @@ export const installCallServer = Effect.gen(function* () {
       );
     }
     if (kind === "Stream") {
-      settleInvocation(invocationResult, resource.payload);
+      settleInvocation(invocationResult, resource.payload, codec);
     }
     yield* resource.completed.pipe(
       Effect.mapError((error) => transportError(error.cause)),
       Effect.ensuring(resource.release),
     );
     if (kind === "Query") {
-      settleInvocation(invocationResult, resource.payload);
+      settleInvocation(invocationResult, resource.payload, codec);
     }
   });
 

@@ -16,6 +16,7 @@ it.effect("composes values loaded from a duplicated framework module instance", 
     const RootLayout = EFFRONT.Layout.make({ render: ({ children }) => Effect.succeed(children) });
     const Page = EFFRONT.Page.make({ render: () => Effect.succeed(null) });
     const ServerFn = EFFRONT.ServerFn.make({
+      output: Schema.String,
       input: Schema.String,
       handler: (input) => Effect.succeed(input),
     });

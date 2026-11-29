@@ -1,6 +1,8 @@
 import * as BrowserHttpClient from "@effect/platform-browser/BrowserHttpClient";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Schema } from "effect";
 
+import { decodeServerFnFormState } from "../rsc/server-fn-form-state";
+import { ServerFnCodecs } from "./server-fn-codec";
 import { navigationMode } from "./browser-capabilities";
 import { BrowserEffectRunner } from "./browser-effect-runner";
 import { BrowserRenderStatus } from "./browser-render-status";
@@ -36,7 +38,15 @@ const activateBrowser = Effect.gen(function* () {
   const reactDOMRenderer = yield* ReactDOMRenderer;
 
   const initialPayload = yield* routeLoader.loadInitial;
-  yield* reactDOMRenderer.hydrate(document, initialPayload);
+  const lookup = yield* ServerFnCodecs;
+  const formState = yield* decodeServerFnFormState(initialPayload.formState, (id, encoded) =>
+    Effect.promise(() => lookup(id)).pipe(
+      Effect.flatMap((codec) =>
+        codec ? Schema.decodeUnknownEffect(codec.output)(encoded) : Effect.succeed(encoded),
+      ),
+    ),
+  ).pipe(Effect.orDie);
+  yield* reactDOMRenderer.hydrate(document, { ...initialPayload, formState });
   yield* installRouteRefresh;
   yield* installCallServer;
   const mode = yield* navigationMode;

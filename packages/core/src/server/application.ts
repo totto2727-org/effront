@@ -90,6 +90,7 @@ const httpLayer = <Services, ApplicationError, Requirements>(
   const render = Effect.fnUntraced(function* ({
     destination,
     formState,
+    htmlFormState = formState,
     middleware,
     request,
     serverFnResult,
@@ -140,7 +141,7 @@ const httpLayer = <Services, ApplicationError, Requirements>(
 
       const htmlRenderer = yield* HtmlRenderer;
       const htmlStream = yield* htmlRenderer
-        .render({ flight, formState })
+        .render({ flight, formState: htmlFormState })
         .pipe(Effect.onError(() => flight.release));
 
       return HttpServerResponse.stream(

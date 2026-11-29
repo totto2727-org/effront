@@ -15,7 +15,7 @@ export const serverFnResponse = Effect.fnUntraced(function* <Output, Error, Requ
   if (exit._tag === "Success") {
     if (isServerFnStream<Requirements>(exit.value)) {
       const readable = yield* serverFnStream(exit.value);
-      return { _tag: "Success", value: readable } satisfies ServerFnResult;
+      return { _tag: "Success", value: readable, stream: true } satisfies ServerFnResult;
     }
     return { _tag: "Success", value: exit.value } satisfies ServerFnResult;
   }

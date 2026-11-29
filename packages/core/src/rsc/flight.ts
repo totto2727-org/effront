@@ -10,7 +10,8 @@ export type FlightPayload = {
 };
 
 export type ServerFnResult =
-  | { readonly _tag: "Success"; readonly value: unknown }
+  | { readonly _tag: "Success"; readonly value: unknown; readonly stream?: false }
+  | { readonly _tag: "Success"; readonly value: ReadableStream<unknown>; readonly stream: true }
   | { readonly _tag: "Failure"; readonly error: ServerFnFailureModel };
 
 export const FlightMediaType = "text/x-component";
