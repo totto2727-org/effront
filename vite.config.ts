@@ -5,6 +5,10 @@ import { defineConfig } from "vite-plus";
 const ignorePatterns = await generateIgnorePatterns(new URL(".", import.meta.url));
 
 export default defineConfig({
+  test: {
+    include: ["{app,examples,packages,tests}/**/*.test.{ts,tsx}"],
+    setupFiles: ["./tests/rsc-protocol.setup.ts"],
+  },
   run: {
     tasks: {
       check: { command: "vp check", cache: false },
@@ -13,7 +17,6 @@ export default defineConfig({
     },
   },
   fmt: { ignorePatterns },
-  test: { include: ["{app,examples,packages,tests}/**/*.test.{ts,tsx}"] },
   lint: {
     plugins: ["eslint", "typescript", "unicorn", "oxc", "react"],
     // Raw template sources are not a workspace project; their imports resolve in generated projects.

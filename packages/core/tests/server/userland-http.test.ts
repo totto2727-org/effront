@@ -1,9 +1,16 @@
-import { Context, Effect, Layer } from "effect";
-import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import { ByteSize, Context, Effect, Layer } from "effect";
+import {
+  HttpIncomingMessage,
+  HttpRouter,
+  HttpServerRequest,
+  HttpServerResponse,
+} from "effect/http";
 import { createFetchHandler, createWorkersContextAccessors } from "@effront/core/workers";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "@effect/vitest";
 
 import { Application } from "../../dist/core.js";
+
+const requestBudget = ByteSize.kibibytes(1);
 
 // This spans application registration, native Effect HTTP routing and the public Fetch adapter.
 // Import the built Application entry directly because ordinary Vitest does not select react-server.
@@ -78,7 +85,11 @@ const makeApplication = () => {
   );
   const GlobalHeaders = HttpRouter.middleware(
     (httpEffect) =>
-      Effect.map(httpEffect, HttpServerResponse.setHeader("x-content-type-options", "nosniff")),
+      httpEffect.pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- Install the fixture's body budget in its global HTTP middleware before Server Function decoding.
+        Effect.provideService(HttpIncomingMessage.MaxBodySize, requestBudget),
+        Effect.map(HttpServerResponse.setHeader("x-content-type-options", "nosniff")),
+      ),
     { global: true },
   );
   const ApplicationLayer = Layer.mergeAll(GreetingApi, GlobalHeaders).pipe(
@@ -120,6 +131,40 @@ const makeApplication = () => {
 };
 
 describe("userland HTTP through createFetchHandler", () => {
+  it.each([
+    { name: "progressive multipart form", path: "/page", action: false, multipart: true },
+    { name: "client multipart call", path: "/page", action: true, multipart: true },
+    { name: "plain text query", path: "/_effront/query", action: true, multipart: false },
+  ])(
+    "rejects an oversized streamed $name before React decoding",
+    async ({ path, action, multipart }) => {
+      const { handler } = makeApplication();
+      const origin = "https://workers.test";
+      const text = "é".repeat(Number(requestBudget));
+      const frame = multipart
+        ? `--effront\r\nContent-Disposition: form-data; name="0"\r\n\r\n${text}\r\n--effront--\r\n`
+        : text;
+      const init = {
+        method: "POST",
+        headers: {
+          origin,
+          host: "workers.test",
+          "content-type": multipart ? "multipart/form-data; boundary=effront" : "text/plain",
+          ...(action ? { "x-effront-server-fn": "action" } : {}),
+        },
+        body: new Blob([frame]).stream(),
+        duplex: "half",
+      };
+      const request = new Request(`${origin}${path}`, init);
+      expect(request.headers.has("content-length")).toBe(false);
+
+      const response = await handler(request, { value: "test" }, { requestId: "body-budget" });
+      expect(response.status).toBe(413);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(await response.text()).toBe("The Server Function request body is too large.");
+    },
+  );
+
   it("does not map global response headers onto an unmatched route failure", async () => {
     const { events, handler } = makeApplication();
     const response = await handler(

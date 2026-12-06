@@ -56,9 +56,14 @@ export const withAssets = <E, R>(
         index: undefined,
         spa: false,
         cacheControl: options.cacheControl ?? "public, max-age=0, must-revalidate",
-      }).pipe(Effect.provide(HttpPlatform.layer));
-    const client = yield* mount(options.client);
-    const publicFiles = options.public === undefined ? undefined : yield* mount(options.public);
+      });
+    const { client, publicFiles } = yield* Effect.all({
+      client: mount(options.client),
+      publicFiles: options.public === undefined ? Effect.undefined : mount(options.public),
+    }).pipe(
+      // oxlint-disable-next-line rules/no-effect-provide -- Initialize the native HTTP platform once for both static mounts before handling requests.
+      Effect.provide(HttpPlatform.layer),
+    );
 
     return Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;

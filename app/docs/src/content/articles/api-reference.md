@@ -12,7 +12,7 @@ Effront の API は、アプリケーションの定義、実行環境への接�
 | `@effront/server/node`                    | Node.js の `serve`                                                    | [Node.js / Bun サーバー](./api-reference/server.md)                                          |
 | `@effront/server/bun`                     | Bun の `serve`                                                        | [Node.js / Bun サーバー](./api-reference/server.md)                                          |
 | `@effront/server/assets`                  | `withAssets`                                                          | [Node.js / Bun サーバー](./api-reference/server.md)                                          |
-| `@effront/alchemy/cloudflare`             | `applicationHttpEffect`、`makeApplicationHttpEffect`                  | [Alchemy](./api-reference/alchemy.md)                                                        |
+| `@effront/alchemy/cloudflare`             | `makeApplicationHttpEffect`                                           | [Alchemy](./api-reference/alchemy.md)                                                        |
 | `@effront/alchemy/cloudflare/application` | 設定済みアプリケーションの `makeApplicationHttpEffect`                | [Alchemy](./api-reference/alchemy.md)                                                        |
 | `@effront/vite`                           | `effront`、`EffrontViteOptions`                                       | [Vite と Cloudflare プラグイン](/ja/api-reference/vite)                                      |
 | `@effront/cloudflare`                     | `effrontCloudflare`、`EffrontCloudflareOptions`                       | [Vite と Cloudflare プラグイン](/ja/api-reference/vite)                                      |

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { NodeHttpServer } from "@effect/platform-node";
 import { Context, Effect, Exit, FileSystem, PlatformError, Result, Stream } from "effect";
 import { HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 
 import { type AssetOptions, withAssets } from "./assets";
 
