@@ -13,13 +13,7 @@ const renderBlock = (
   { classes, name, slot }: SidebarBlock,
   { className, ...props }: BlockProps,
 ): JSX.Element => (
-  <div
-    data-sidebar={name}
-    data-slot={slot}
-    className={cn(classes, className)}
-    // oxlint-disable-next-line react/jsx-props-no-spreading -- Sidebar blocks expose native div attributes and refs.
-    {...props}
-  />
+  <div data-sidebar={name} data-slot={slot} className={cn(classes, className)} {...props} />
 );
 
 export const SidebarInset = (props: BlockProps): JSX.Element =>

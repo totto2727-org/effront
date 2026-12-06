@@ -37,9 +37,7 @@ export const SidebarMenuButton = ({
     <Comp
       data-sidebar="menu-button"
       data-active={isActive}
-      // oxlint-disable-next-line react/forbid-component-props -- The native button or slotted link needs the sidebar styles.
       className={cn(menuButtonVariants({ size }), className)}
-      // oxlint-disable-next-line react/jsx-props-no-spreading -- Slot composition must forward the incoming native props and ref.
       {...props}
     />
   );

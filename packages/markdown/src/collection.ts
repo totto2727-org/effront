@@ -32,20 +32,21 @@ type EntryFields = Readonly<{
 }>;
 
 export interface MarkdownEntry extends EntryFields {
-  /* oxlint-disable typescript/method-signature-style -- Keep method parameter variance in the public entry interface. */
+  // oxlint-disable-next-line typescript/method-signature-style -- Preserve method parameter variance for public collection implementations.
   resolveLink(href: string): Effect.Effect<string, MarkdownError>;
+  // oxlint-disable-next-line typescript/method-signature-style -- Preserve method parameter variance for public collection implementations.
   resolveImage(source: string): Effect.Effect<string, MarkdownError>;
-  /* oxlint-enable typescript/method-signature-style */
 }
 
 type CollectionFields = Readonly<{ entries: Readonly<MarkdownEntry[]> }>;
 
 export interface MarkdownCollection extends CollectionFields {
-  /* oxlint-disable typescript/method-signature-style -- Preserve method parameter variance for public collection implementations. */
+  // oxlint-disable-next-line typescript/method-signature-style -- Preserve method parameter variance for public collection implementations.
   get(pathname: string): MarkdownEntry | undefined;
+  // oxlint-disable-next-line typescript/method-signature-style -- Preserve method parameter variance for public collection implementations.
   resolveLink(entry: MarkdownEntry, href: string): Effect.Effect<string, MarkdownError>;
+  // oxlint-disable-next-line typescript/method-signature-style -- Preserve method parameter variance for public collection implementations.
   resolveImage(entry: MarkdownEntry, source: string): Effect.Effect<string, MarkdownError>;
-  /* oxlint-enable typescript/method-signature-style */
 }
 
 const markdownExtension = /\.md$/iu;

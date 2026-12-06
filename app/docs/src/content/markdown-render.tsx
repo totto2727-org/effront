@@ -18,7 +18,6 @@ export const renderDocument = (
   value: DocumentProps["value"],
   components: MarkdownComponents,
 ): JSX.Element => (
-  // oxlint-disable-next-line react/forbid-component-props -- Style the document root without changing Comark's native markup.
   <MarkdownDocument value={value} className="docs-markdown" components={components} />
 );
 

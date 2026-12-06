@@ -14,12 +14,10 @@ export const Separator = ({
     data-slot="separator"
     decorative={decorative}
     orientation={orientation}
-    // oxlint-disable-next-line react/forbid-component-props -- Radix needs the orientation styles on its native separator.
     className={cn(
       "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
       className,
     )}
-    // oxlint-disable-next-line react/jsx-props-no-spreading -- Preserve the primitive's native attributes and refs.
     {...props}
   />
 );

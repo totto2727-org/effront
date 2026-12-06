@@ -35,7 +35,6 @@ const renderBrand = (locale: DocLocale): JSX.Element => (
 const renderSearchIcon = (): JSX.Element => (
   <SearchIcon
     aria-hidden="true"
-    // oxlint-disable-next-line react/forbid-component-props -- The decorative SVG must fit inside the search input.
     className="pointer-events-none absolute top-2.5 left-3 size-3.5 text-muted-foreground"
   />
 );
@@ -52,7 +51,6 @@ const renderSearch = (
       value={query}
       onChange={changeQuery}
       placeholder={locale === "en" ? "Search guides" : "ガイドを検索"}
-      // oxlint-disable-next-line react/forbid-component-props -- This input reserves space for the overlaid search icon.
       className="pl-7"
     />
   </label>
@@ -85,11 +83,7 @@ const renderGroupItems = (
   items: Readonly<NavigationItem[]>,
   selection: SectionSelection,
 ): JSX.Element => (
-  <SidebarMenu
-    aria-label={group}
-    // oxlint-disable-next-line react/forbid-component-props -- Only nested menus need group indentation and a dividing border.
-    className="ml-2 border-l border-sidebar-border pl-2"
-  >
+  <SidebarMenu aria-label={group} className="ml-2 border-l border-sidebar-border pl-2">
     {items.filter((item) => item.group === group).map((item) => renderItem(item, selection))}
   </SidebarMenu>
 );
@@ -153,10 +147,7 @@ const renderSections = (
   );
 };
 
-const upstreamIcon = (): JSX.Element => (
-  // oxlint-disable-next-line react/forbid-component-props -- Size the decorative SVG to the adjacent footer text.
-  <ExternalLinkIcon aria-hidden="true" className="size-3" />
-);
+const upstreamIcon = (): JSX.Element => <ExternalLinkIcon aria-hidden="true" className="size-3" />;
 
 const renderFooter = (locale: DocLocale): JSX.Element => (
   <SidebarFooter>

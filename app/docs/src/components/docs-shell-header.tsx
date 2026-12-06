@@ -83,7 +83,6 @@ const renderLanguageSwitcher = (slug: string, locale: DocLocale): JSX.Element =>
 
 export const renderDocsHeader = (current: NavigationItem, locale: DocLocale): JSX.Element => (
   <header className="sticky top-0 z-20 flex min-h-15 items-center gap-3 border-b border-border/80 bg-background/90 px-4 py-2 backdrop-blur md:px-8">
-    {/* oxlint-disable-next-line react/forbid-component-props -- The mobile drawer has no trigger at the desktop breakpoint. */}
     <SidebarTrigger aria-label="Toggle Sidebar" className="md:hidden" />
     {renderBreadcrumbs(current, locale)}
     {renderLanguageSwitcher(current.slug, locale)}

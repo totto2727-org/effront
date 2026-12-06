@@ -9,7 +9,6 @@ const mobileWidth: CSSProperties & { "--sidebar-width": string } = {
 };
 
 const renderSheetHeader = (): JSX.Element => (
-  // oxlint-disable-next-line react/forbid-component-props -- Radix needs an accessible dialog title and description even though they are visually hidden.
   <SheetHeader className="sr-only">
     <SheetTitle>Documentation navigation</SheetTitle>
     <SheetDescription>Browse Effront documentation.</SheetDescription>
@@ -39,9 +38,7 @@ export const SidebarMobile = ({
         data-mobile="true"
         side={side}
         onCloseAutoFocus={focusTrigger}
-        // oxlint-disable-next-line react/forbid-component-props -- Keep the sheet width and visual treatment in the native sidebar CSS.
         className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground"
-        // oxlint-disable-next-line react/forbid-component-props -- The mobile panel uses its own CSS variable for width.
         style={mobileWidth}
       >
         {renderSheetHeader()}

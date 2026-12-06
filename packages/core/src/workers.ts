@@ -35,9 +35,10 @@ interface WorkersContextAccessors<Env, ExecutionContext> {
   getWorkersRequestContext: () => Effect.Effect<WorkersRequestContext<Env, ExecutionContext>>;
 }
 
-// oxlint-disable typescript/no-unnecessary-type-parameters -- Callers choose their declared Fetch host types for the returned context.
 export const getWorkersRequestContext = <
+  // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Callers choose their declared Fetch host types for the returned context.
   Env = unknown,
+  // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Callers choose their declared Fetch host types for the returned context.
   ExecutionContext = unknown,
 >(): Effect.Effect<WorkersRequestContext<Env, ExecutionContext>> =>
   Effect.map(
@@ -45,7 +46,6 @@ export const getWorkersRequestContext = <
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The Fetch host supplies the binding types declared by its reader.
     (context) => context as WorkersRequestContext<Env, ExecutionContext>,
   );
-// oxlint-enable typescript/no-unnecessary-type-parameters
 
 export const getWorkersEnv = <Env = unknown>(): Effect.Effect<Env> =>
   Effect.map(getWorkersRequestContext<Env>(), ({ env }) => env);

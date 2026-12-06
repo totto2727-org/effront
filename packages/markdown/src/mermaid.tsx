@@ -1,7 +1,7 @@
 "use client";
 
 import type { MermaidProps } from "@comark/react/components/Mermaid";
-import { createElement, lazy, Suspense, use } from "react";
+import { lazy, Suspense, use } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { browser } from "react-dom";
 
@@ -14,7 +14,7 @@ const ComarkMermaid = import.meta.env.SSR
 
 const BrowserMermaid = (props: MermaidProps): ReactElement => {
   use(browser());
-  return createElement(ComarkMermaid, props);
+  return <ComarkMermaid {...props} />;
 };
 
 const placeholder = <div className="mermaid" />;
@@ -25,6 +25,6 @@ const placeholder = <div className="mermaid" />;
  * @returns {ReactElement} A diagram with a server-rendered loading placeholder.
  */
 export const Mermaid = (props: MermaidProps): ReactElement => {
-  const diagram = createElement(BrowserMermaid, props);
+  const diagram = <BrowserMermaid {...props} />;
   return <Suspense fallback={placeholder}>{diagram}</Suspense>;
 };

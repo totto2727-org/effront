@@ -33,14 +33,10 @@ const noHeadings: DocsShellProps["headings"] = [];
 
 const render = (
   current: DocsShellProps["current"],
-  {
-    headings = noHeadings,
-    locale,
-    navigation = japaneseNavigation,
-  }: Partial<Omit<DocsShellProps, "current" | "children">> = {},
+  options: Partial<Omit<DocsShellProps, "current" | "children">> = {},
 ): string =>
   renderToStaticMarkup(
-    <DocsShell current={current} headings={headings} locale={locale} navigation={navigation}>
+    <DocsShell current={current} headings={noHeadings} navigation={japaneseNavigation} {...options}>
       <h1>{current.title}</h1>
     </DocsShell>,
   );

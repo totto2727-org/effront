@@ -99,7 +99,6 @@ const renderWrapper = ({
     data-slot="sidebar-wrapper"
     style={style}
     className={cn("group/sidebar-wrapper flex min-h-svh w-full", className)}
-    // oxlint-disable-next-line react/jsx-props-no-spreading -- SidebarProvider accepts the full native div attribute and ref contract.
     {...props}
   >
     {children}

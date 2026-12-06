@@ -8,7 +8,6 @@ export const TooltipProvider = ({
   <TooltipPrimitive.Provider
     data-slot="tooltip-provider"
     delayDuration={delayDuration}
-    // oxlint-disable-next-line react/jsx-props-no-spreading -- Preserve Radix configuration for skip timing and hoverable content.
     {...props}
   />
 );

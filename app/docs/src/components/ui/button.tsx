@@ -32,9 +32,7 @@ export const Button = ({
   return (
     <Comp
       data-slot="button"
-      // oxlint-disable-next-line react/forbid-component-props -- Both the native button and its Radix slot need the variant styles.
       className={cn(buttonVariants({ size, variant }), className)}
-      // oxlint-disable-next-line react/jsx-props-no-spreading -- Forward native events, ARIA attributes, and refs through the slot and button.
       {...props}
     />
   );

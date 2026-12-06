@@ -1,7 +1,6 @@
 import { MarkdownDocument as ComarkMarkdownDocument } from "@comark/react/components/MarkdownDocument";
 import type { MarkdownDocumentProps } from "@comark/react/components/MarkdownDocument";
 import { Predicate, String } from "effect";
-import { createElement } from "react";
 import type { ReactElement } from "react";
 
 import { Math } from "./math.tsx";
@@ -23,9 +22,10 @@ export const MarkdownDocument = (input: MarkdownDocumentProps): ReactElement => 
     Predicate.isNotNullish(className) && String.isNonEmpty(className)
       ? `effront-markdown ${className}`
       : "effront-markdown";
-  return createElement(ComarkMarkdownDocument, {
+  const documentProps = {
     ...props,
     className: wrapperClass,
     components: { Math, Mermaid, ...components },
-  });
+  };
+  return <ComarkMarkdownDocument {...documentProps} />;
 };

@@ -24,7 +24,6 @@ const render = (
     const value = yield* parseMarkdown(entry);
     return yield* Effect.promise(async () => {
       const stream = await renderToReadableStream(
-        // oxlint-disable-next-line react/forbid-component-props -- The renderer exposes a className prop and this test checks its composition.
         <MarkdownDocument value={value} className={className} components={components} />,
       );
       return new Response(stream).text();

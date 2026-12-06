@@ -1,7 +1,6 @@
 import { Math } from "@effront/markdown/math";
 import { Math as ComarkMath } from "@comark/react/components/Math";
 import type { MermaidProps } from "@comark/react/components/Mermaid";
-import { createElement } from "react";
 import type { ReactElement } from "react";
 import type * as ReactDOM from "react-dom";
 import { renderToReadableStream } from "react-dom/server.edge";
@@ -54,7 +53,7 @@ describe("public rich components", () => {
     async (props) => {
       const { Mermaid } = await import("@effront/markdown/mermaid");
       upstreamMermaid.mockClear();
-      const stream = await renderToReadableStream(createElement(Mermaid, props));
+      const stream = await renderToReadableStream(<Mermaid {...props} />);
       await new Response(stream).text();
       expect(upstreamMermaid.mock.lastCall?.[0]).toStrictEqual(props);
     },

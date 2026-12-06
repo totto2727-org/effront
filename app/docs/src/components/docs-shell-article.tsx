@@ -16,16 +16,13 @@ const adjacentOffset = 1;
 
 const previousLabel = (locale: DocLocale): JSX.Element => (
   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-    {/* oxlint-disable-next-line react/forbid-component-props -- Match the arrow size to the preceding page label. */}
     <ArrowLeftIcon className="size-3" /> {locale === "en" ? "Previous page" : "前のページ"}
   </span>
 );
 
 const nextLabel = (locale: DocLocale): JSX.Element => (
   <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
-    {locale === "en" ? "Next page" : "次のページ"}{" "}
-    {/* oxlint-disable-next-line react/forbid-component-props -- Match the arrow size to the next page label. */}
-    <ArrowRightIcon className="size-3" />
+    {locale === "en" ? "Next page" : "次のページ"} <ArrowRightIcon className="size-3" />
   </span>
 );
 

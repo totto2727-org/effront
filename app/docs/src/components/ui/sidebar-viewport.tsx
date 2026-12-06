@@ -23,7 +23,6 @@ const renderFixedSidebar = ({
       "flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground",
       className,
     )}
-    // oxlint-disable-next-line react/jsx-props-no-spreading -- The fixed Sidebar forwards its native div attributes and ref.
     {...props}
   >
     {children}
@@ -43,7 +42,6 @@ const renderDesktopContainer = (
         : "right-0",
       className,
     )}
-    // oxlint-disable-next-line react/jsx-props-no-spreading -- The desktop Sidebar forwards native attributes and its ref to the fixed container.
     {...props}
   >
     <div
