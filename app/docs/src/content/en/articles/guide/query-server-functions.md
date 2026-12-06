@@ -15,6 +15,7 @@ import { Effect, Schema } from "effect";
 import { EFFRONT } from "./effront";
 
 export const lookupTicket = EFFRONT.ServerFn.make({
+  output: Schema.Struct({ ticketCode: Schema.String, status: Schema.Literal("checked-in") }),
   input: Schema.Struct({ ticketCode: Schema.NonEmptyString }),
   handler: ({ ticketCode }) => Effect.succeed({ ticketCode, status: "checked-in" as const }),
 });

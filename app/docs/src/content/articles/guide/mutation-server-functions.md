@@ -30,6 +30,8 @@ import { Effect, Schema } from "effect";
 import { EFFRONT } from "./effront";
 
 export const recordName = EFFRONT.ServerFn.make({
+  output: Schema.Void,
+  formInput: 0,
   input: Schema.fromFormData(Schema.Struct({ name: Schema.NonEmptyString })),
   handler: ({ name }) => Effect.logInfo("Name submitted", { name }),
 });
@@ -82,6 +84,8 @@ import { Effect, Schema } from "effect";
 import { EFFRONT } from "./effront";
 
 export const greet = EFFRONT.ServerFn.make({
+  output: Schema.Struct({ message: Schema.String }),
+  formInput: 1,
   input: [
     Schema.Struct({ message: Schema.String }),
     Schema.fromFormData(Schema.Struct({ name: Schema.NonEmptyString })),
@@ -153,6 +157,7 @@ import { Effect, Schema } from "effect";
 import { EFFRONT } from "./effront";
 
 export const greetObject = EFFRONT.ServerFn.make({
+  output: Schema.String,
   input: Schema.Struct({ name: Schema.NonEmptyString }),
   handler: ({ name }) => Effect.succeed(`Hello, ${name}.`),
 });
@@ -178,6 +183,8 @@ Page で保存済みの値を読み取れば、更新後の表示に反映され
 ```typescript
 // src/greet.ts: replace greet to return an expected failure as form state.
 export const greet = EFFRONT.ServerFn.make({
+  output: Schema.Struct({ message: Schema.String }),
+  formInput: 1,
   input: [
     Schema.Struct({ message: Schema.String }),
     Schema.fromFormData(Schema.Struct({ name: Schema.NonEmptyString })),

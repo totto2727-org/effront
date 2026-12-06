@@ -82,3 +82,43 @@ test("returns a non-success response for an unknown route", async ({ request }) 
   const response = await request.get("/not-a-route");
   expect(response.status()).toBe(404);
 });
+
+for (const javaScriptEnabled of [false, true]) {
+  test.describe(`Server Function form with JavaScript ${javaScriptEnabled}`, () => {
+    test.use({ javaScriptEnabled });
+    test("submits FormData and restores form state", async ({ page }) => {
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      const posts: string[] = [];
+      page.on("request", (request) => {
+        if (request.method() === "POST") posts.push(request.resourceType());
+      });
+      await page.getByRole("textbox", { name: "Name", exact: true }).fill("Ada");
+      await page.getByRole("button", { name: "Submit name" }).click();
+      await expect(page.getByTestId("saved-name")).toHaveText("number 13");
+      expect(posts).toEqual([javaScriptEnabled ? "fetch" : "document"]);
+    });
+  });
+}
+
+test("accepts decoded records and declared FormData for direct calls", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Compare form inputs" }).click();
+  await expect(page.getByTestId("direct-form")).toHaveText("13/13");
+});
+
+test("stops before Flight on encode failure and rejects an invalid Flight result", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST") requests.push(request.url());
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Validate -1", exact: true }).click();
+  await expect(page.getByTestId("codec-error")).toHaveText("ServerFnInputError");
+  expect(requests).toHaveLength(0);
+  await page.getByRole("button", { name: "Validate 1", exact: true }).click();
+  await expect(page.getByTestId("codec-error")).toHaveText("ServerFnTransportError");
+  expect(requests).toHaveLength(1);
+});

@@ -11,6 +11,7 @@ import {
 import type { EFFRONTIdentity } from "../application/effront-identity";
 import type { AnyMiddleware } from "../application/middleware";
 import { matchServerFnInvocation, type ServerFnOperationError } from "../application/server-fn";
+import { decodeServerFnFormState } from "../rsc/server-fn-form-state";
 import { ServerFnIdHeader } from "../rsc/flight";
 import { ServerFnInputError } from "../rsc/server-fn-error";
 import type { RequestOutcome } from "./request-outcome";
@@ -50,6 +51,7 @@ const normalizeServerFnFailure = <Output, Error, Services>(
   );
 
 type ServerFnOperation<ApplicationServices> = {
+  readonly decodeResult?: (value: unknown) => Effect.Effect<unknown, Schema.SchemaError>;
   readonly effect: Effect.Effect<
     unknown,
     ServerFnExecutionError | ServerFnInputError | ServerFnOperationError,
@@ -133,14 +135,16 @@ const prepareServerFnOperation = <ApplicationServices>(
   identity: EFFRONTIdentity<ApplicationServices>,
   action: (...args: ReadonlyArray<unknown>) => unknown,
   args: ReadonlyArray<unknown>,
+  nativeForm = false,
 ) =>
   Effect.sync((): ServerFnOperation<ApplicationServices> => {
     const invocation = action(...args);
-    const match = matchServerFnInvocation(invocation, identity);
+    const match = matchServerFnInvocation(invocation, identity, nativeForm);
     switch (match._tag) {
       case "Match":
         return {
           effect: match.effect,
+          decodeResult: match.decodeResult,
           middleware: match.middleware,
         };
       case "IdentityMismatch":
@@ -236,7 +240,7 @@ const prepareProgressiveServerFn = Effect.fnUntraced(function* <ApplicationServi
     );
   }
 
-  const operation = yield* prepareServerFnOperation(identity, decodedAction, []);
+  const operation = yield* prepareServerFnOperation(identity, decodedAction, [], true);
   const execute = Effect.gen(function* () {
     const actionResult = yield* operation.effect.pipe(
       Effect.catchCause((cause) =>
@@ -252,8 +256,18 @@ const prepareProgressiveServerFn = Effect.fnUntraced(function* <ApplicationServi
       catch: (cause) => requestError("Failed to decode React form state.", 500, cause),
     });
 
+    const decodeResult = operation.decodeResult;
     return {
       formState: decodedFormState ?? null,
+      htmlFormState: decodeResult
+        ? yield* decodeServerFnFormState(decodedFormState ?? null, (_id, value) =>
+            decodeResult(value),
+          ).pipe(
+            Effect.mapError((cause) =>
+              requestError("Failed to restore the form result.", 500, cause),
+            ),
+          )
+        : (decodedFormState ?? null),
       serverFnResult: null,
       status: 200,
     } satisfies RequestOutcome;

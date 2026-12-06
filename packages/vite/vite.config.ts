@@ -5,8 +5,9 @@ export default defineConfig({
     tsconfig: "./tsconfig.build.json",
     format: "esm",
     platform: "node",
+    deps: { neverBundle: ["virtual:effront/server-fn-codecs"] },
     entry: {
-      "*": ["src/**/*.ts", "!src/**/*.test.ts"],
+      "*": ["src/**/*.ts", "!src/**/*.test.ts", "!src/**/*.d.ts"],
     },
     dts: true,
     unbundle: true,

@@ -84,10 +84,10 @@ export const page: DocPage = {
         />
       </figure>
       <p>
-        Callers supply Schema <code>Encoded</code> values. Handlers receive decoded{" "}
-        <code>Type</code> values after <code>Schema.Tuple</code> succeeds. A single Schema decodes
-        the first argument, ignores extra native arguments, and decodes undefined when omitted. A
-        Schema array validates the positional list. Decoding and handlers can require{" "}
+        Callers supply decoded values. The browser encodes arguments before Flight. Handlers receive
+        decoded <code>Type</code> values after <code>Schema.Tuple</code> succeeds. A single Schema
+        decodes the first argument, ignores extra native arguments, and decodes undefined when
+        omitted. A Schema array validates the positional list. Decoding and handlers can require{" "}
         <code>AvailableServices</code>, and their typed failures become{" "}
         <code>ServerFnOperationError</code>.
       </p>

@@ -5,6 +5,8 @@ import react from "@vitejs/plugin-react";
 import rsc from "@vitejs/plugin-rsc";
 import type { EnvironmentModuleNode, Plugin, PluginOption, UserConfig } from "vite";
 
+import { serverFnCodecs } from "./server-fn-codecs";
+
 const browserEntry = fileURLToPath(new URL("./browser.js", import.meta.url));
 
 const rawQuery = /[?&]raw(?:&|$)/;
@@ -100,6 +102,7 @@ export const effront = (options: EffrontViteOptions = {}): PluginOption[] => {
 
   return [
     schemaJit,
+    serverFnCodecs(),
     rawAssetUpdates(),
     react({ compiler: true }),
     rsc({

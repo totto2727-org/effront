@@ -139,18 +139,31 @@ export const isRoutedNavigation = (event: NavigateEvent) =>
   serverFnSchema: {
     path: "packages/core/src/application/server-fn.ts",
     language: "typescript",
-    code: `    const schemas = Array.ensure<Schema.ConstraintDecoder<unknown, AvailableServices>>(input);
-    const decode = Schema.decodeUnknownEffect(Schema.Tuple(schemas));`,
+    code: `    const decode = Schema.decodeUnknownEffect(Schema.Tuple(schemas));`,
   },
   serverFnBrand: {
     path: "packages/core/src/application/server-fn.ts",
     language: "typescript",
     code: `      const unavailable =
-        Promise.reject<ServerFnWireValue<Effect.Success<typeof effect>>>(directInvocationError());
+        Promise.reject<
+          ServerFnResultType<typeof output.Type, Effect.Success<ReturnType<typeof handler>>>
+        >(directInvocationError());
       void unavailable.catch(() => undefined);
 
       return Object.assign(unavailable, {
-        [ServerFnInvocationTypeId]: Object.freeze({ effect, identity, middleware }),
+        [ServerFnInvocationTypeId]: Object.freeze({
+          effect: Effect.suspend(() => run(args)),
+          nativeFormEffect: Effect.suspend(() => encodeNative(args)).pipe(
+            Effect.mapError(
+              (cause) =>
+                new ServerFnInputError({ detail: { message: cause.message, name: cause.name } }),
+            ),
+            Effect.flatMap(run),
+          ),
+          decodeResult,
+          identity,
+          middleware,
+        }),
       });`,
   },
   serverFnDecode: {
@@ -670,10 +683,10 @@ export const coreRuntimePages: readonly DocPage[] = [
         </p>
         <SourceExcerpt source={coreRuntimeSources.serverFnSchema} />
         <p>
-          呼び出し側はSchemaの <code>Encoded</code> 値を渡し、handlerは <code>Schema.Tuple</code>{" "}
-          成功後にデコード済みの <code>Type</code> 値を受け取ります。
+          呼び出し側はデコード済みの値を渡し、ブラウザーが入力をエンコードします。handlerは{" "}
+          <code>Schema.Tuple</code> 成功後にデコード済みの <code>Type</code> 値を受け取ります。
           単一Schemaは最初の引数をデコードし、余分なネイティブ引数は無視し、省略時はundefinedをデコードします。
-          Schema配列は位置付きの引数列を検証し、入力を省略した関数は空の引数列を要求します。
+          Schema配列は位置付きの引数列を検証し、空のSchema配列を指定した関数は空の引数列を要求します。
           デコードとhandlerは <code>AvailableServices</code> を要求でき、その型付き失敗は{" "}
           <code>ServerFnOperationError</code> になります。
         </p>

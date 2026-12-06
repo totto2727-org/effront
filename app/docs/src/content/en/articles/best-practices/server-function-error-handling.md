@@ -17,6 +17,10 @@ import { Effect, Schema } from "effect";
 import { EFFRONT } from "./effront";
 
 export const greet = EFFRONT.ServerFn.make({
+  output: Schema.Union([
+    Schema.TaggedStruct("ReservedName", {}),
+    Schema.TaggedStruct("Greeting", { message: Schema.String }),
+  ]),
   input: Schema.Struct({ name: Schema.NonEmptyString }),
   handler: ({ name }) =>
     Effect.succeed(

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Context, Effect, Ref, Schema } from "effect";
+import { Context, Effect, Option, Ref, Schema, Stream } from "effect";
 
 import { Application } from "./effront";
 import { type EFFRONTIdentity, getEFFRONTIdentity } from "./effront-identity";
-import { matchServerFnInvocation } from "./server-fn";
+import { isServerFnStream, matchServerFnInvocation } from "./server-fn";
 
 class Greeting extends Context.Service<Greeting, { readonly prefix: string }>()(
   "effront/tests/application/server-fn/Greeting",
@@ -26,6 +26,7 @@ describe("ServerFn.make", () => {
     Effect.gen(function* () {
       const EFFRONT = Application.effront();
       const serverFn = EFFRONT.ServerFn.make({
+        output: Schema.String,
         input: Schema.String,
         handler: Effect.succeed,
       });
@@ -38,10 +39,38 @@ describe("ServerFn.make", () => {
     }),
   );
 
+  it.effect("encodes each stream element with the declared result schema", () =>
+    Effect.gen(function* () {
+      const app = Application.effront();
+      const action = app.ServerFn.make({
+        input: [],
+        output: Schema.OptionFromNullOr(Schema.FiniteFromString),
+        handler: () => Effect.succeed(Stream.make(Option.some(7), Option.none<number>())),
+      });
+      const source = yield* invocationEffect(action(), getEFFRONTIdentity(app));
+      if (!isServerFnStream<never>(source)) throw new Error("Expected a stream result");
+      expect(yield* Stream.runCollect(source)).toEqual(["7", null]);
+    }),
+  );
+
+  it.effect("rejects an output that fails schema validation", () =>
+    Effect.gen(function* () {
+      const app = Application.effront();
+      const action = app.ServerFn.make({
+        input: [],
+        output: Schema.NonEmptyString,
+        handler: () => Effect.succeed(""),
+      });
+      const error = yield* Effect.flip(invocationEffect(action(), getEFFRONTIdentity(app)));
+      expect(error._tag).toBe("ServerFnOperationError");
+    }),
+  );
+
   it.effect("validates input and runs the handler with request services", () =>
     Effect.gen(function* () {
       const EFFRONT = Application.effront<Greeting>();
       const greet = EFFRONT.ServerFn.make({
+        output: Schema.String,
         input: Schema.Struct({ name: Schema.NonEmptyString }),
         handler: Effect.fn("greet")(function* ({ name }) {
           const greeting = yield* Greeting;
@@ -60,13 +89,16 @@ describe("ServerFn.make", () => {
     Effect.gen(function* () {
       const EFFRONT = Application.effront();
       const createGreeting = EFFRONT.ServerFn.make({
+        output: Schema.String,
         input: Schema.fromFormData(Schema.Struct({ name: Schema.NonEmptyString })),
         handler: ({ name }) => Effect.succeed(`Hello, ${name}`),
       });
       const formData = new FormData();
       formData.set("name", "Nikhil");
 
-      const invocation: Promise<string> = createGreeting(formData);
+      const invocation: Promise<string> = Reflect.apply(createGreeting, null, [
+        formData,
+      ] as ReadonlyArray<unknown>);
       const result = yield* invocationEffect(invocation, getEFFRONTIdentity(EFFRONT));
 
       expect(result).toBe("Hello, Nikhil");
@@ -77,6 +109,7 @@ describe("ServerFn.make", () => {
     Effect.gen(function* () {
       const EFFRONT = Application.effront<Greeting>();
       const greet = EFFRONT.ServerFn.make({
+        output: Schema.String,
         input: [
           Schema.FiniteFromString,
           Schema.fromFormData(Schema.Struct({ name: Schema.NonEmptyString })),
@@ -88,7 +121,10 @@ describe("ServerFn.make", () => {
       });
       const form = new FormData();
       form.set("name", "Nikhil");
-      const invocation: Promise<string> = greet("2", form);
+      const invocation: Promise<string> = Reflect.apply(greet, null, [
+        "2",
+        form,
+      ] as ReadonlyArray<unknown>);
       const result = yield* invocationEffect(invocation, getEFFRONTIdentity(EFFRONT));
       expect(result).toBe("Hello, Nikhil: 3");
     }).pipe(Effect.provideService(Greeting, { prefix: "Hello" })),
@@ -99,6 +135,7 @@ describe("ServerFn.make", () => {
       let invoked: "Waiting" | "Invoked" = "Waiting";
       const EFFRONT = Application.effront();
       const action = EFFRONT.ServerFn.make({
+        output: Schema.Void,
         input: [Schema.Finite, Schema.fromFormData(Schema.Struct({ name: Schema.NonEmptyString }))],
         handler: () =>
           Effect.sync(() => {
@@ -120,10 +157,12 @@ describe("ServerFn.make", () => {
     Effect.gen(function* () {
       const EFFRONT = Application.effront();
       const array = EFFRONT.ServerFn.make({
+        output: Schema.Array(Schema.String),
         input: Schema.Array(Schema.String),
         handler: Effect.succeed,
       });
       const tuple = EFFRONT.ServerFn.make({
+        output: Schema.Tuple([Schema.String, Schema.Finite]),
         input: Schema.Tuple([Schema.String, Schema.Finite]),
         handler: Effect.succeed,
       });
@@ -141,6 +180,7 @@ describe("ServerFn.make", () => {
     Effect.gen(function* () {
       const EFFRONT = Application.effront();
       const action = EFFRONT.ServerFn.make({
+        output: Schema.String,
         input: Schema.Undefined,
         handler: () => Effect.succeed("done"),
       });
@@ -159,6 +199,7 @@ describe("ServerFn.make", () => {
       const values: Array<string> = [];
       const EFFRONT = Application.effront();
       const action = EFFRONT.ServerFn.make({
+        output: Schema.String,
         input: [Schema.String, Schema.Finite, Schema.String],
         handler: (prefix, count, suffix) =>
           Effect.sync(() => {
@@ -178,48 +219,13 @@ describe("ServerFn.make", () => {
   it.effect("supports an empty argument list", () =>
     Effect.gen(function* () {
       const EFFRONT = Application.effront();
-      const action = EFFRONT.ServerFn.make({ input: [], handler: () => Effect.succeed("done") });
+      const action = EFFRONT.ServerFn.make({
+        output: Schema.String,
+        input: [],
+        handler: () => Effect.succeed("done"),
+      });
       const result = yield* invocationEffect(action(), getEFFRONTIdentity(EFFRONT));
       expect(result).toBe("done");
-    }),
-  );
-
-  it.effect("runs an omitted-input handler lazily with no arguments", () =>
-    Effect.gen(function* () {
-      let invoked = false;
-      const EFFRONT = Application.effront();
-      const action = EFFRONT.ServerFn.make({
-        handler: (...args) =>
-          Effect.sync(() => {
-            invoked = true;
-            return args;
-          }),
-      });
-      const invocation = action();
-      expect(invoked).toBe(false);
-      const result = yield* invocationEffect(invocation, getEFFRONTIdentity(EFFRONT));
-      expect(result).toEqual([]);
-      expect(invoked).toBe(true);
-    }),
-  );
-
-  it.effect("rejects extra native arguments for omitted input before running the handler", () =>
-    Effect.gen(function* () {
-      let invoked = false;
-      const EFFRONT = Application.effront();
-      const action = EFFRONT.ServerFn.make({
-        handler: () =>
-          Effect.sync(() => {
-            invoked = true;
-          }),
-      });
-      for (const args of [["extra"], [undefined], [new FormData()]]) {
-        const error = yield* Effect.flip(
-          invocationEffect(Reflect.apply(action, null, args), getEFFRONTIdentity(EFFRONT)),
-        );
-        expect(error).toMatchObject({ _tag: "ServerFnInputError" });
-      }
-      expect(invoked).toBe(false);
     }),
   );
 
@@ -228,6 +234,7 @@ describe("ServerFn.make", () => {
       let invoked = false;
       const EFFRONT = Application.effront();
       const action = EFFRONT.ServerFn.make({
+        output: Schema.Void,
         input: [],
         handler: () =>
           Effect.sync(() => {
@@ -249,6 +256,7 @@ describe("ServerFn.make", () => {
       const invoked = yield* Ref.make(false);
       const EFFRONT = Application.effront();
       const serverFn = EFFRONT.ServerFn.make({
+        output: Schema.Void,
         input: Schema.Struct({ value: Schema.NonEmptyString }),
         handler: Effect.fn("serverFn")(function* () {
           yield* Ref.set(invoked, true);
@@ -269,6 +277,7 @@ describe("ServerFn.make", () => {
       const invoked = yield* Ref.make(false);
       const EFFRONT = Application.effront();
       const serverFn = EFFRONT.ServerFn.make({
+        output: Schema.Void,
         input: Schema.Struct({ id: Schema.String }),
         handler: Effect.fn("serverFn")(function* () {
           yield* Ref.set(invoked, true);
@@ -289,6 +298,7 @@ describe("ServerFn.make", () => {
     const First = Application.effront();
     const Second = Application.effront();
     const serverFn = First.ServerFn.make({
+      output: Schema.String,
       input: Schema.String,
       handler: Effect.succeed,
     });
@@ -302,6 +312,7 @@ describe("ServerFn.make", () => {
     const EFFRONT = Application.effront();
     const RequireScope = EFFRONT.Middleware.make((httpEffect) => httpEffect);
     const serverFn = EFFRONT.withMiddleware(RequireScope).ServerFn.make({
+      output: Schema.String,
       input: Schema.String,
       handler: Effect.succeed,
     });

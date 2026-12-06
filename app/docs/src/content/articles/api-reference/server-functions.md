@@ -2,7 +2,7 @@
 
 ## ServerFn.make {#make}
 
-`EFFRONT.ServerFn.make({ input, handler })` は、呼び出し側のシグネチャが `(...encodedArgs) => Promise<Output>` の関数を返します。
+`EFFRONT.ServerFn.make({ input, output, handler })` は、呼び出し側のシグネチャが `(...decodedArgs) => Promise<Output>` の関数を返します。
 `"use server"` モジュールから公開します。
 
 ```typescript
@@ -12,23 +12,37 @@ import { Effect, Schema } from "effect";
 import { EFFRONT } from "./effront";
 
 export const describe = EFFRONT.ServerFn.make({
+  output: Schema.Struct({ count: Schema.Finite, label: Schema.String }),
   input: [Schema.FiniteFromString, Schema.String],
   handler: (count, label) => Effect.succeed({ count, label }),
 });
 ```
 
 `./effront` はアプリケーションで共有するファクトリーを公開します。
-クライアントから `"2"` と `"items"` を渡すと、`{ count: 2, label: "items" }` が返ります。
+クライアントから `2` と `"items"` を渡すと、`{ count: 2, label: "items" }` が返ります。
 
-| オプション | 契約                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------- |
-| `input`    | 省略可能。一つの Schema デコーダー、またはデコーダーの readonly 配列。呼び出し側は各 Schema の `Encoded` 型を渡す。 |
-| `handler`  | デコード済みの `Type` を引数に受け取り、`Effect.Effect<Output, E, AvailableServices>` を返す。                      |
+| オプション | 契約                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| `input`    | 必須。単一の codec または引数位置ごとの codec の配列。呼び出し側はデコード済みの `Type` を渡す。 |
+| `output`   | 必須。戻り値の codec。ストリームには要素の codec を指定する。                                    |
+| `handler`  | デコード済みの `Type` を引数に受け取り、`Effect.Effect<Output, E, AvailableServices>` を返す。   |
 
 `AvailableServices` は、アプリケーションのサービスとファクトリーのミドルウェアスコープが提供するサービスを含みます。
-成功時のハンドラーの値が `Output` になります。
-入力の Schema による再エンコードは行いません。
+Effront は Flight 送信前に引数をエンコードし、サーバーで検証・デコードします。
+成功時は戻り値または各ストリーム要素を `output` でエンコードし、ブラウザーでデコードします。
+移行時は呼び出し側の手動エンコードを削除し、デコード済みの値を渡します。
 入力と出力は [React のシリアライズ契約](https://react.dev/reference/rsc/use-server#serializable-arguments-and-return-values) を満たす必要があります。
+
+ブラウザー用の codec は、直接エクスポートした `const action = EFFRONT.ServerFn.make({...})` の宣言から生成されます。
+インラインの Effect Schema 式を使うか、独自の変換はブラウザーと共有できる `*.codec.ts` モジュールから名前付きでインポートします。
+サーバー限定のサービスや依存を使う場合は、同じ Type と Encoded の組を持つ `clientInput` または `clientOutput` を指定してください。
+入力の検証とサーバー側のサービスを必要とするデコードはサーバー上で実行されます。
+
+React フォームの `FormData` を受ける位置は `formInput` にゼロ始まりで指定します。
+その位置ではブラウザーが `FormData` を同一表現の Schema で検証し、レコードを直接渡した場合は通常の入力 codec でエンコードします。
+Decoded 自体が `FormData` を含む変換では両者を識別できないため、その位置をフォーム位置として指定できません。
+JavaScript が無効な場合は React のネイティブ送信を使い、サーバーが入力を検証します。
+React が HTML に埋め込む束縛済み引数と初期状態には、React がシリアライズできる値を使用してください。
 
 > [!WARNING]
 > ホストのバインディングや秘密情報を返さないでください。
@@ -40,10 +54,10 @@ export const describe = EFFRONT.ServerFn.make({
 | `input`                                        | 呼び出し側の引数 | ハンドラーの引数              |
 | ---------------------------------------------- | ---------------- | ----------------------------- |
 | `Schema.String`                                | 文字列一つ       | 文字列一つ                    |
-| `[Schema.FiniteFromString, Schema.String]`     | 文字列、文字列   | 数値、文字列                  |
+| `[Schema.FiniteFromString, Schema.String]`     | 数値、文字列     | 数値、文字列                  |
 | `Schema.Tuple([Schema.String, Schema.Finite])` | タプル一つ       | `[string, number]` タプル一つ |
 | `Schema.Array(Schema.String)`                  | 文字列配列一つ   | 文字列配列一つ                |
-| 省略または `[]`                                | なし             | なし                          |
+| `[]`                                           | なし             | なし                          |
 
 Schema の配列は位置引数を表します。
 配列やタプルの Schema は一つの引数を表します。
@@ -59,6 +73,8 @@ import { Effect, Schema } from "effect";
 import { EFFRONT } from "./effront";
 
 export const update = EFFRONT.ServerFn.make({
+  output: Schema.Struct({ count: Schema.Finite, name: Schema.String }),
+  formInput: 1,
   input: [
     Schema.Struct({ count: Schema.Finite }),
     Schema.fromFormData(Schema.Struct({ name: Schema.NonEmptyString })),
