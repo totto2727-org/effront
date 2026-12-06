@@ -7,7 +7,7 @@ import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import { Context, Effect, Exit, FileSystem, Result, Stream } from "effect";
 import { systemError } from "effect/PlatformError";
 import { HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 
 import { type AssetOptions, withAssets } from "./assets";
 
