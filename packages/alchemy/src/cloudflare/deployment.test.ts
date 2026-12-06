@@ -1,13 +1,14 @@
 import type { ApplicationDefinition } from "@effront/core";
-import type { HttpApplicationEffect } from "@effront/core/http";
+import { type HttpApplicationEffect, toHttpEffect } from "@effront/core/http";
 import { CloudflareEnvironment } from "alchemy/Cloudflare";
 import { RuntimeContext } from "alchemy/RuntimeContext";
 import { Context, Deferred, Effect, Exit, Fiber, Layer, Option, Scope } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
-import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
+import { describe, expect, expectTypeOf, it } from "@effect/vitest";
+import { vi } from "vite-plus/test";
 
 import * as deployment from "./deployment";
-import { applicationHttpEffect, makeApplicationHttpEffect } from "./runtime";
+import { makeApplicationHttpEffect } from "./runtime";
 import * as configuredDeployment from "./application";
 import { makeApplicationHttpEffect as makeConfiguredApplicationHttpEffect } from "./application-runtime";
 
@@ -47,32 +48,31 @@ const request = (path: string) =>
   HttpServerRequest.fromWeb(new Request(`https://example.test${path}`));
 
 describe("Alchemy native application effects", () => {
-  it("infers a failure-only source without unknown dependencies", async () => {
-    const failure = { _tag: "SourceFailure" } as const;
-    const handler = applicationHttpEffect(Effect.fail(failure));
-    const construction = makeApplicationHttpEffect(Effect.fail(failure));
-    expectTypeOf<Effect.Services<typeof construction>>().toEqualTypeOf<never>();
-    expectTypeOf<Effect.Error<typeof construction>>().toEqualTypeOf<never>();
-    expectTypeOf<Effect.Error<typeof handler>>().toEqualTypeOf<
-      Effect.Error<HttpApplicationEffect<never, never>> | typeof failure
-    >();
-    expectTypeOf<Effect.Services<typeof handler>>().toEqualTypeOf<
-      Effect.Services<HttpApplicationEffect<never, never>>
-    >();
-    const constructed = await Effect.runPromise(construction);
-    expect(
-      await Effect.runPromise(
-        Effect.exit(
-          Effect.scoped(constructed).pipe(
-            Effect.provideService(HttpServerRequest.HttpServerRequest, request("/failure")),
-          ),
-        ),
-      ),
-    ).toEqual(Exit.fail(failure));
-  });
+  it.effect("infers a failure-only source without unknown dependencies", () =>
+    Effect.gen(function* () {
+      const failure = { _tag: "SourceFailure" } as const;
+      const handler = Effect.flatMap(Effect.fail(failure), toHttpEffect<never, never, never>);
+      const construction = makeApplicationHttpEffect(Effect.fail(failure));
+      expectTypeOf<Effect.Services<typeof construction>>().toEqualTypeOf<never>();
+      expectTypeOf<Effect.Error<typeof construction>>().toEqualTypeOf<never>();
+      expectTypeOf<Effect.Error<typeof handler>>().toEqualTypeOf<
+        Effect.Error<HttpApplicationEffect<never, never>> | typeof failure
+      >();
+      expectTypeOf<Effect.Services<typeof handler>>().toEqualTypeOf<
+        Effect.Services<HttpApplicationEffect<never, never>>
+      >();
+      const constructed = yield* construction;
+      const exit = yield* Effect.scoped(constructed).pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- Supply the request for this failure-only source test without a native host.
+        Effect.provideService(HttpServerRequest.HttpServerRequest, request("/failure")),
+        Effect.exit,
+      );
+      expect(exit).toEqual(Exit.fail(failure));
+    }),
+  );
   it("keeps the deployment and RSC APIs type-identical and construction-safe", async () => {
+    expect(Object.keys(deployment)).toEqual(["makeApplicationHttpEffect"]);
     expectTypeOf(deployment.makeApplicationHttpEffect).toEqualTypeOf(makeApplicationHttpEffect);
-    expectTypeOf(deployment.applicationHttpEffect).toEqualTypeOf(applicationHttpEffect);
     expectTypeOf(configuredDeployment.makeApplicationHttpEffect).toEqualTypeOf(
       makeConfiguredApplicationHttpEffect,
     );
@@ -242,34 +242,43 @@ describe("Alchemy native application effects", () => {
     expect(await HttpServerResponse.toWeb(response).text()).toBe("live:current:/override");
   });
 
-  it("keeps dependencies native until the caller provides them", async () => {
-    const handler = applicationHttpEffect(Effect.succeed(application));
-    type Requirements = Effect.Services<HttpApplicationEffect<never, Capability | RuntimeContext>>;
-    expectTypeOf<Effect.Services<typeof handler>>().toEqualTypeOf<Requirements>();
-    const check = () => {
-      const missingCapability = Effect.scoped(handler).pipe(
-        Effect.provideService(RuntimeContext, runtime("current")),
-        Effect.provideService(HttpServerRequest.HttpServerRequest, request("/missing")),
-      );
-      // @ts-expect-error The native HTTP Effect still requires Capability.
-      void Effect.runPromise(missingCapability);
-      // @ts-expect-error Application sources are Effects, not Promise callbacks.
-      void applicationHttpEffect(async () => application);
-      // @ts-expect-error Construction also accepts an Effect, not a callback.
-      void makeApplicationHttpEffect(async () => application);
-      // @ts-expect-error Use native Effect provisioning, not a context handoff option.
-      void applicationHttpEffect(Effect.succeed(application), { context: Context.empty() });
-    };
-    expect(check).toBeTypeOf("function");
-    const response = await Effect.runPromise(
-      Effect.scoped(handler).pipe(
+  it.effect("keeps dependencies native until the caller provides them", () =>
+    Effect.gen(function* () {
+      const handler = Effect.flatMap(Effect.succeed(application), toHttpEffect);
+      type Requirements = Effect.Services<
+        HttpApplicationEffect<never, Capability | RuntimeContext>
+      >;
+      expectTypeOf<Effect.Services<typeof handler>>().toEqualTypeOf<Requirements>();
+      const check = () => {
+        const missingCapability = Effect.scoped(handler).pipe(
+          // oxlint-disable-next-line rules/no-effect-provide -- Supply only host runtime metadata for this missing-capability type test.
+          Effect.provideService(RuntimeContext, runtime("current")),
+          // oxlint-disable-next-line rules/no-effect-provide -- Supply the request while intentionally leaving the application capability unresolved.
+          Effect.provideService(HttpServerRequest.HttpServerRequest, request("/missing")),
+        );
+        // @ts-expect-error The native HTTP Effect still requires Capability.
+        void Effect.runPromise(missingCapability);
+        // @ts-expect-error Application sources are Effects, not Promise callbacks.
+        void Effect.flatMap(async () => application, toHttpEffect);
+        // @ts-expect-error Construction also accepts an Effect, not a callback.
+        void makeApplicationHttpEffect(async () => application);
+        // @ts-expect-error Use native Effect provisioning, not a context handoff option.
+        void makeApplicationHttpEffect(Effect.succeed(application), { context: Context.empty() });
+      };
+      expect(check).toBeTypeOf("function");
+      const response = yield* Effect.scoped(handler).pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- Supply the application capability on the live scope for this native-composition test.
         Effect.provideService(Capability, "live"),
+        // oxlint-disable-next-line rules/no-effect-provide -- Emulate the host's live runtime metadata for this native-composition test.
         Effect.provideService(RuntimeContext, runtime("current")),
+        // oxlint-disable-next-line rules/no-effect-provide -- Dispatch the test request without running a native host.
         Effect.provideService(HttpServerRequest.HttpServerRequest, request("/native")),
-      ),
-    );
-    expect(await HttpServerResponse.toWeb(response).text()).toBe("live:current:/native");
-  });
+      );
+      expect(yield* Effect.promise(() => HttpServerResponse.toWeb(response).text())).toBe(
+        "live:current:/native",
+      );
+    }),
+  );
 
   it("preserves source failures as typed failures in the request Effect", async () => {
     const failure = { _tag: "SelectionFailure" } as const;

@@ -86,6 +86,7 @@ const makeApplication = () => {
   const GlobalHeaders = HttpRouter.middleware(
     (httpEffect) =>
       httpEffect.pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- Install the fixture's body budget in its global HTTP middleware before Server Function decoding.
         Effect.provideService(HttpIncomingMessage.MaxBodySize, requestBudget),
         Effect.map(HttpServerResponse.setHeader("x-content-type-options", "nosniff")),
       ),

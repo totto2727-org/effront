@@ -484,6 +484,9 @@ describe("documentation catalog", () => {
     expect(
       english.some((code) => /makeApplicationHttpEffect\(\s*Effect\.succeed\(/.test(code)),
     ).toBe(true);
+    expect(english.some((code) => code.includes("Effect.flatMap(source, toHttpEffect)"))).toBe(
+      true,
+    );
     expect(english.some((code) => code.includes("Effect.provideService("))).toBe(true);
     expect(examples("articles")).toEqual(english);
   });

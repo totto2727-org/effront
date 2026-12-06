@@ -14,7 +14,5 @@ const unavailable: typeof toHttpEffect = () =>
 
 /** Deployment construction never imports the RSC renderer or application. */
 const adapter = makeApplicationAdapter(unavailable);
-export const applicationHttpEffect: ApplicationAdapter["applicationHttpEffect"] =
-  adapter.applicationHttpEffect;
 export const makeApplicationHttpEffect: ApplicationAdapter["makeApplicationHttpEffect"] =
   adapter.makeApplicationHttpEffect;

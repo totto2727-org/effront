@@ -1293,6 +1293,9 @@ importers:
       '@effront/alchemy':
         specifier: workspace:*
         version: link:../../packages/alchemy
+      '@effront/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@effront/vite':
         specifier: workspace:*
         version: link:../../packages/vite

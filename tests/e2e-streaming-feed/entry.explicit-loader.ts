@@ -1,4 +1,4 @@
-import { makeApplicationHttpEffect } from "@effront/alchemy/cloudflare";
+import { toHttpEffect } from "@effront/core/http";
 import * as Cloudflare from "alchemy/Cloudflare";
 import { Effect } from "effect";
 import application from "../../examples/streaming-feed/src/entry.effront";
@@ -10,8 +10,9 @@ export default Cloudflare.Worker(
     compatibility: { date: "2026-09-01", flags: ["nodejs_compat"] },
     vite: { viteEnvironments: { entry: "rsc", children: ["ssr"] } },
   },
-  Effect.gen(function* () {
-    const fetch = yield* makeApplicationHttpEffect(Effect.succeed(application));
+  Effect.sync(() => {
+    const source = Effect.succeed(application);
+    const fetch = Effect.flatMap(source, toHttpEffect);
     return { fetch: fetch.pipe(Effect.orDie) };
   }),
 );

@@ -11,7 +11,7 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { expect, it } from "vite-plus/test";
+import { expect, it } from "@effect/vitest";
 
 const repository = fileURLToPath(new URL("../../../../", import.meta.url));
 const owner = join(repository, "packages/alchemy");
@@ -55,9 +55,9 @@ it("packed default and react-server declarations preserve application capabiliti
       writeFileSync(
         join(workspace, `consumer-${index}.ts`),
         `
-        import { makeApplicationHttpEffect ${configured ? "" : ", applicationHttpEffect"} } from ${JSON.stringify(entry)};
+        import { makeApplicationHttpEffect } from ${JSON.stringify(entry)};
         import type { ApplicationDefinition } from "@effront/core";
-        import type { HttpApplicationEffect } from "@effront/core/http";
+        import { type HttpApplicationEffect, toHttpEffect } from "@effront/core/http";
         import type { CloudflareEnvironment } from "alchemy/Cloudflare";
         import type { Request, Worker, WorkerEnvironment, WorkerExecutionContext } from "alchemy/Cloudflare/Workers";
         import { Context, Effect } from "effect";
@@ -94,20 +94,20 @@ it("packed default and react-server declarations preserve application capabiliti
             ? ""
             : `
           const onlyFailure = { _tag: "SourceFailure" } as const;
-          const failedHandler = applicationHttpEffect(Effect.fail(onlyFailure));
+          const failedHandler = Effect.flatMap(Effect.fail(onlyFailure), toHttpEffect<never, never, never>);
           const failedConstruction = makeApplicationHttpEffect(Effect.fail(onlyFailure));
           export type FailedCapture = Assert<Equal<Effect.Services<typeof failedConstruction>, never>>;
           export type FailedConstructionError = Assert<Equal<Effect.Error<typeof failedConstruction>, never>>;
           export type FailedHandlerError = Assert<Equal<Effect.Error<typeof failedHandler>, Effect.Error<HttpApplicationEffect<never, never>> | typeof onlyFailure>>;
           export type FailedHandlerRequirements = Assert<Equal<Effect.Services<typeof failedHandler>, Effect.Services<HttpApplicationEffect<never, never>>>>;
-          const uncaptured = applicationHttpEffect(load);
+          const uncaptured = Effect.flatMap(load, toHttpEffect);
           export type Uncaptured = Assert<Equal<Effect.Services<typeof uncaptured>, Effect.Services<Native>>>;
           const provided = Effect.provideService(uncaptured, ControlApi, { read: () => "ok" });
           export type Provided = Assert<Equal<Effect.Services<typeof provided>, Effect.Services<Handler>>>;
           class Selection extends Context.Service<Selection, string>()("consumer/Selection") {}
           type SourceFailure = { readonly _tag: "SourceFailure" };
           declare const source: Effect.Effect<Definition, SourceFailure, Selection | Request>;
-          const nativeSource = applicationHttpEffect(source);
+          const nativeSource = Effect.flatMap(source, toHttpEffect);
           export type SourceRequirements = Assert<Equal<Effect.Services<typeof nativeSource>, Effect.Services<Native> | Selection | Request>>;
           export type SourceError = Assert<Equal<Effect.Error<typeof nativeSource>, Effect.Error<Native> | SourceFailure>>;
           const sourceConstruction = makeApplicationHttpEffect(source);
@@ -119,7 +119,7 @@ it("packed default and react-server declarations preserve application capabiliti
           // @ts-expect-error Source dependencies remain required during construction.
           Effect.runPromise(Effect.provideService(sourceConstruction, ControlApi, { read: () => "ok" }));
           // @ts-expect-error Context handoff is replaced by native Effect provisioning.
-          applicationHttpEffect(load, { context: Context.empty() });
+          makeApplicationHttpEffect(load, { context: Context.empty() });
         `
         }
       `,

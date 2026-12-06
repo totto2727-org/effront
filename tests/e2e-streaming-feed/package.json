@@ -8,6 +8,7 @@
   "devDependencies": {
     "@alchemy.run/cloudflare-runtime": "catalog:",
     "@effront/alchemy": "workspace:*",
+    "@effront/core": "workspace:*",
     "@effront/vite": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",

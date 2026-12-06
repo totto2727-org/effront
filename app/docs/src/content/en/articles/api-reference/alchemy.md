@@ -2,16 +2,15 @@
 
 ## HTTP handlers {#http}
 
-Import the explicit-source helpers from `@effront/alchemy/cloudflare`.
+Import the explicit-source helper from `@effront/alchemy/cloudflare`.
 Import the configured, no-argument helper from `@effront/alchemy/cloudflare/application`.
 
 | API                                       | Input                                             | Result                                                                                |
 | ----------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `applicationHttpEffect(source)`           | Native application source Effect                  | Native HTTP handler Effect                                                            |
 | `makeApplicationHttpEffect(source)`       | Native application source Effect                  | Construction Effect that captures available external services and returns the handler |
 | `makeApplicationHttpEffect<Definition>()` | Type of the application configured in `effront()` | The same construction Effect, with a plugin-owned application reference               |
 
-The explicit-source forms accept the exported `ApplicationLoader<Services, ApplicationError, Requirements, SourceError = never, SourceRequirements = never>` type:
+The explicit-source helper accepts the exported `ApplicationLoader<Services, ApplicationError, Requirements, SourceError = never, SourceRequirements = never>` type:
 
 ```typescript
 import type { ApplicationDefinition } from "@effront/core";
@@ -91,11 +90,24 @@ The handler succeeds with a native `HttpServerResponse` and retains the [native 
 Alchemy's accepted error union is narrower, so handle or map remaining source and application failures before returning `fetch`.
 `Effect.orDie` is one policy, not a requirement.
 
+**Without service capture**
+
+In a dedicated RSC entry, use `toHttpEffect` from `@effront/core/http` with standard Effect composition if you do not need to capture construction services:
+
+```typescript
+import { toHttpEffect } from "@effront/core/http";
+import { Effect } from "effect";
+import application from "./entry.effront";
+
+const source = Effect.succeed(application);
+const fetch = Effect.flatMap(source, toHttpEffect);
+```
+
+Supply source and application dependencies when running the resulting HTTP Effect, within the live request scope.
+
 **Captured services**
 
 `makeApplicationHttpEffect` captures service references from its construction Context.
-`applicationHttpEffect(source)` composes the source with the native HTTP handler without capturing construction services.
-Provide its application and source dependencies through ordinary `Effect.provideService`, `Effect.provideContext`, or `Effect.provide` composition.
 The [Basic example](https://github.com/totto2727-org/effront/tree/main/examples/basic) shows an application service backed by a KV client and captured during construction.
 
 - Live request values override captured services with the same key.

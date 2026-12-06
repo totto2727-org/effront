@@ -61,7 +61,10 @@ export const withAssets = <E, R>(
     const { client, publicFiles } = yield* Effect.all({
       client: mount(options.client),
       publicFiles: options.public === undefined ? Effect.undefined : mount(options.public),
-    }).pipe(Effect.provide(HttpPlatform.layer));
+    }).pipe(
+      // oxlint-disable-next-line rules/no-effect-provide -- Initialize the native HTTP platform once for both static mounts before handling requests.
+      Effect.provide(HttpPlatform.layer),
+    );
 
     return Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;

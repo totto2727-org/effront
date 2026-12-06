@@ -64,17 +64,6 @@ export type ApplicationLoader<
   SourceRequirements
 >;
 
-type ApplicationHttpEffect<
-  ApplicationError,
-  Requirements,
-  SourceError = never,
-  SourceRequirements = never,
-> = Effect.Effect<
-  Effect.Success<HttpApplicationEffect<ApplicationError, Requirements>>,
-  Effect.Error<HttpApplicationEffect<ApplicationError, Requirements>> | SourceError,
-  Effect.Services<HttpApplicationEffect<ApplicationError, Requirements>> | SourceRequirements
->;
-
 type ApplicationCapabilities<Requirements, SourceRequirements = never> = Exclude<
   Effect.Services<HttpApplicationEffect<never, Requirements>> | SourceRequirements,
   HostServices
@@ -100,21 +89,6 @@ type ApplicationConstruction<
 
 /** Keeps declaration emission on named contracts and canonical public provider imports. */
 export interface ApplicationAdapter {
-  readonly applicationHttpEffect: <
-    Services = never,
-    ApplicationError = never,
-    Requirements = never,
-    SourceError = never,
-    SourceRequirements = never,
-  >(
-    source: ApplicationLoader<
-      Services,
-      ApplicationError,
-      Requirements,
-      SourceError,
-      SourceRequirements
-    >,
-  ) => ApplicationHttpEffect<ApplicationError, Requirements, SourceError, SourceRequirements>;
   readonly makeApplicationHttpEffect: <
     Services = never,
     ApplicationError = never,
@@ -145,9 +119,6 @@ export interface ConfiguredApplicationHttpEffect {
 }
 
 export const makeApplicationAdapter = (toHttpEffect: typeof CoreHttpEffect): ApplicationAdapter => {
-  const applicationHttpEffect: ApplicationAdapter["applicationHttpEffect"] = (source) =>
-    Effect.flatMap(source, toHttpEffect);
-
   /**
    * Captures non-host service references without executing the application source.
    *
@@ -170,19 +141,20 @@ export const makeApplicationAdapter = (toHttpEffect: typeof CoreHttpEffect): App
       SourceRequirements
     >,
   ): ApplicationConstruction<ApplicationError, Requirements, SourceError, SourceRequirements> {
-    const handler = applicationHttpEffect(source);
+    const handler = Effect.flatMap(source, toHttpEffect);
     return Effect.map(
       Effect.context<ApplicationCapabilities<Requirements, SourceRequirements>>(),
       (context) => {
         const captured = captureApplicationContext<Effect.Services<typeof handler>>(context);
-        return Effect.contextWith((live: Context.Context<never>) =>
-          Effect.provideContext(handler, Context.merge(captured, live)),
-        );
+        return Effect.contextWith((live: Context.Context<never>) => {
+          // oxlint-disable-next-line rules/no-effect-provide -- Run the native HTTP handler with this request's services taking precedence over captured startup capabilities.
+          return Effect.provideContext(handler, Context.merge(captured, live));
+        });
       },
     );
   }
 
-  return { applicationHttpEffect, makeApplicationHttpEffect };
+  return { makeApplicationHttpEffect };
 };
 
 /** Binds the configured Effect without importing it into explicit-source hosts. */

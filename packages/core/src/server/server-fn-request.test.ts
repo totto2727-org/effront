@@ -50,6 +50,7 @@ describe("Server Function request body transport", () => {
       body.set("upload", new Blob(["file contents"]), "example.txt");
       const request = new Request("https://example.test/action", { method: "POST", body });
       yield* decode(request).pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- Give this multipart test its own application byte budget.
         Effect.provideService(HttpIncomingMessage.MaxBodySize, ByteSize.kibibytes(1)),
       );
       const forwarded = protocol.decodeReply.mock.calls[0]![0];
@@ -69,6 +70,7 @@ describe("Server Function request body transport", () => {
       const request = new Request("https://example.test/action", { method: "POST", body });
       const byteLength = new TextEncoder().encode(body).byteLength;
       yield* decode(request).pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- Set the exact UTF-8 byte limit for this decoder test.
         Effect.provideService(HttpIncomingMessage.MaxBodySize, ByteSize.bytes(byteLength)),
       );
       expect(protocol.decodeReply).toHaveBeenCalledWith(body, expect.anything());
@@ -80,6 +82,7 @@ describe("Server Function request body transport", () => {
       const request = new Request("https://example.test/action", { method: "POST", body: "used" });
       yield* Effect.promise(() => request.text());
       const failure = yield* decode(request).pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- Exercise the typed unreadable-body failure with a configured budget in this test.
         Effect.provideService(HttpIncomingMessage.MaxBodySize, ByteSize.kibibytes(1)),
         Effect.flip,
       );

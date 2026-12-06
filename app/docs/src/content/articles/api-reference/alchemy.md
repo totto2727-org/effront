@@ -7,7 +7,6 @@
 
 | API                                       | 入力                                       | 戻り値                                                        |
 | ----------------------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
-| `applicationHttpEffect(source)`           | ネイティブなアプリケーションソース Effect  | ネイティブ HTTP ハンドラー Effect                             |
 | `makeApplicationHttpEffect(source)`       | ネイティブなアプリケーションソース Effect  | 利用可能な外部サービスを捕捉し、ハンドラーを返す構築用 Effect |
 | `makeApplicationHttpEffect<Definition>()` | `effront()` で指定したアプリケーションの型 | Plugin がアプリケーション参照を提供する、同じ構築用 Effect    |
 
@@ -92,11 +91,24 @@ const construct = Effect.gen(function* () {
 Alchemy が受け付けるエラーの union はより狭いため、`fetch` を返す前に残りのソースとアプリケーションのエラーを処理または変換してください。
 `Effect.orDie` はその方針の一つであり、必須ではありません。
 
+**サービスを捕捉しない場合**
+
+専用の RSC エントリーで構築時のサービスを捕捉する必要がなければ、`@effront/core/http` の `toHttpEffect` を標準の Effect 合成で使います。
+
+```typescript
+import { toHttpEffect } from "@effront/core/http";
+import { Effect } from "effect";
+import application from "./entry.effront";
+
+const source = Effect.succeed(application);
+const fetch = Effect.flatMap(source, toHttpEffect);
+```
+
+ソースとアプリケーションの依存は、現在のリクエスト Scope で HTTP Effect を実行する際に提供します。
+
 **捕捉するサービス**
 
 `makeApplicationHttpEffect` は構築時の Context からサービス参照を捕捉します。
-`applicationHttpEffect(source)` は構築時のサービスを捕捉せず、ソースとネイティブ HTTP ハンドラーを合成します。
-アプリケーションとソースの依存は、通常の `Effect.provideService`、`Effect.provideContext`、または `Effect.provide` で提供してください。
 [Basic サンプル](https://github.com/totto2727-org/effront/tree/main/examples/basic) では、KV クライアントを使うアプリケーションサービスを捕捉しています。
 
 - 同じキーのサービスが現在のリクエストにある場合、その値を優先します。

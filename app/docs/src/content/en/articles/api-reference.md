@@ -13,7 +13,7 @@ Choose the other packages for hosting, Markdown, or styling.
 | `@effront/server/node`                    | Node.js `serve`                                                | [Node.js / Bun server](./api-reference/server.md)                                        |
 | `@effront/server/bun`                     | Bun `serve`                                                    | [Node.js / Bun server](./api-reference/server.md)                                        |
 | `@effront/server/assets`                  | `withAssets`                                                   | [Node.js / Bun server](./api-reference/server.md)                                        |
-| `@effront/alchemy/cloudflare`             | `applicationHttpEffect`, `makeApplicationHttpEffect`           | [Alchemy](./api-reference/alchemy.md)                                                    |
+| `@effront/alchemy/cloudflare`             | `makeApplicationHttpEffect`                                    | [Alchemy](./api-reference/alchemy.md)                                                    |
 | `@effront/alchemy/cloudflare/application` | Configured-application `makeApplicationHttpEffect`             | [Alchemy](./api-reference/alchemy.md)                                                    |
 | `@effront/vite`                           | `effront`, `EffrontViteOptions`                                | [Vite and Cloudflare plugins](/en/api-reference/vite)                                    |
 | `@effront/cloudflare`                     | `effrontCloudflare`, `EffrontCloudflareOptions`                | [Vite and Cloudflare plugins](/en/api-reference/vite)                                    |
