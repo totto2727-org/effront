@@ -94,6 +94,7 @@ React's default argument-decoder limits apply.
 | Condition                                                                                                                                | Status |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | `Origin` is absent or cannot be parsed as a URL, `Host` is absent, or the origin URL's `host` differs from the lowercased `Host` header. | `403`  |
+| The body exceeds the application's configured request-size limit.                                                                        | `413`  |
 | The body cannot be read or cannot be parsed as multipart data.                                                                           | `400`  |
 | React cannot decode browser-call arguments, the decoded value is not an argument array, or the requested function cannot be loaded.      | `400`  |
 | A native form body is not multipart, its action cannot be decoded, or it contains no Server Function action.                             | `400`  |

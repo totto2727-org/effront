@@ -36,9 +36,9 @@ Each execution acquires the [application Layer](./application.md#make) for the c
 An `Effect.scoped` block around response production alone can release services before a streaming body finishes.
 HEAD responses have an empty body but retain response metadata.
 
-Effront does not impose transport body-size limits.
-Host limits still apply.
-To reject oversized Server Function bodies before decoding, enforce limits at the host or in [global HTTP middleware](../guide/http.md#global).
+Effront sets no default request-body limit. Native host and proxy limits still apply.
+To set an application limit for Server Functions and Queries, provide Effect HTTP’s `HttpIncomingMessage.MaxBodySize` at the HTTP entry or in [global HTTP middleware](../guide/http.md#global).
+Effront returns `413` before React decodes an oversized body, even without `Content-Length`. The limit counts multipart framing.
 Scoped Server Function middleware runs after body decoding.
 
 ## makeHttpEffect {#capture}

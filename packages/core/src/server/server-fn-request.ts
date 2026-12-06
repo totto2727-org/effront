@@ -1,5 +1,5 @@
-import { Cause, Effect, Schema, type Scope } from "effect";
-import { HttpServerRequest } from "effect/http";
+import { type ByteSize, Cause, Effect, Schema, type Scope, Stream } from "effect";
+import { HttpIncomingMessage, HttpServerRequest } from "effect/http";
 import {
   createTemporaryReferenceSet,
   decodeAction,
@@ -24,7 +24,7 @@ export class ServerFnRequestError extends Schema.TaggedError<ServerFnRequestErro
   {
     cause: Schema.Defect(),
     message: Schema.String,
-    status: Schema.Literals([400, 403, 500]),
+    status: Schema.Literals([400, 403, 413, 500]),
   },
 ) {}
 
@@ -33,7 +33,7 @@ class ServerFnExecutionError extends Schema.TaggedError<ServerFnExecutionError>(
   { cause: Schema.Defect() },
 ) {}
 
-const requestError = (message: string, status: 400 | 403 | 500, cause: unknown) =>
+const requestError = (message: string, status: ServerFnRequestError["status"], cause: unknown) =>
   new ServerFnRequestError({ cause, message, status });
 
 const bodyReadError = (message: string, cause: unknown) => requestError(message, 400, cause);
@@ -83,14 +83,51 @@ export const validateOrigin = (request: HttpServerRequest.HttpServerRequest) =>
     catch: (cause) => requestError("Rejected a cross-origin Server Function request.", 403, cause),
   });
 
-const readBody = (request: Request) =>
-  Effect.tryPromise({
+const failedBodyRead = (cause: unknown) =>
+  bodyReadError("Failed to read the Server Function request body.", cause);
+
+const readBoundedBody = Effect.fnUntraced(function* (
+  stream: ReadableStream<Uint8Array>,
+  limit: ByteSize.ByteSize,
+) {
+  // Cancelling a native Node request stream can close the socket before the 413 is sent.
+  yield* Effect.addFinalizer(() => Effect.tryPromise(() => stream.cancel()).pipe(Effect.ignore));
+  return yield* Stream.fromReadableStream({
+    evaluate: () => stream,
+    onError: failedBodyRead,
+    releaseLockOnEnd: true,
+  }).pipe(
+    Stream.mapAccumEffect(
+      (): bigint => limit,
+      (remaining, chunk) => {
+        const next = remaining - BigInt(chunk.byteLength);
+        return next < 0n
+          ? Effect.fail(requestError("The Server Function request body is too large.", 413, limit))
+          : Effect.succeed([next, [chunk]] as const);
+      },
+    ),
+    Stream.mkArrayBuffer,
+  );
+});
+
+const readBody = Effect.fnUntraced(function* (request: Request) {
+  const limit = yield* HttpIncomingMessage.MaxBodySize;
+  const stream = request.body;
+  if (request.bodyUsed || stream?.locked) {
+    return yield* failedBodyRead(new TypeError("The request body is not readable."));
+  }
+  const source =
+    limit === undefined || stream === null
+      ? request
+      : new Response(yield* readBoundedBody(stream, limit), { headers: request.headers });
+  return yield* Effect.tryPromise({
     try: (): Promise<string | FormData> =>
-      request.headers.get("content-type")?.toLowerCase().startsWith("multipart/form-data")
-        ? request.formData()
-        : request.text(),
-    catch: (cause) => bodyReadError("Failed to read the Server Function request body.", cause),
+      source.headers.get("content-type")?.toLowerCase().startsWith("multipart/form-data")
+        ? source.formData()
+        : source.text(),
+    catch: failedBodyRead,
   });
+});
 
 const prepareServerFnOperation = <ApplicationServices>(
   identity: EFFRONTIdentity<ApplicationServices>,
@@ -126,8 +163,8 @@ export const decodeServerFnCall = Effect.fnUntraced(function* <ApplicationServic
   actionId: string,
   identity: EFFRONTIdentity<ApplicationServices>,
 ) {
-  const temporaryReferences = createTemporaryReferenceSet();
   const body = yield* readBody(request);
+  const temporaryReferences = createTemporaryReferenceSet();
   const decoded = yield* Effect.tryPromise({
     try: () =>
       decodeReply(body, {

@@ -84,11 +84,13 @@ for (const locale of ["en", "ja"] as const) {
     expect([...new Set(statuses.map((status) => status.trim()))].toSorted()).toEqual([
       "400",
       "403",
+      "413",
       "500",
     ]);
     await page.locator(`article a[href="/${locale}/api-reference/http#handler"]`).click();
     await expect(page).toHaveURL(`/${locale}/api-reference/http#handler`);
     await expect(page.locator("article h2#handler")).toBeInViewport();
+    await expect(page.locator("article")).toContainText("HttpIncomingMessage.MaxBodySize");
     await guides.locator(`:scope > li > a[href="${execution}"]`).click();
     await expect(page).toHaveURL(execution);
     await expect(page.locator("article")).not.toContainText("10 MiB");

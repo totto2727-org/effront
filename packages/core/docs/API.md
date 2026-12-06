@@ -18,3 +18,11 @@ SSR and browser code use their separate entry points.
 `@effront/core/internal/client-entry` and `@effront/core/internal/ssr-entry` are reserved for matching integration packages, not application authoring.
 Alternative bundlers need integration with the Vite RSC runtime protocol used by the current implementation.
 See [host support](../../../docs/WORKERS.md) for tested boundaries and [the roadmap](../../../docs/ROADMAP.md) for deferred adapters.
+
+## Request size ownership
+
+The native host or proxy owns its transport limits. Effront does not set a default body limit or raise a host limit.
+Set Effect HTTP's `HttpIncomingMessage.MaxBodySize` at the application HTTP entry or in global HTTP middleware to budget Server Function bodies.
+Effront returns `413` before React decodes an oversized body, including multipart framing and requests without `Content-Length`.
+This budget covers progressive forms, hydrated calls, and Queries. Scoped Server Function middleware and input schemas run after body decoding.
+For other HTTP routes, use the limits of the endpoint's body reader and the native host.

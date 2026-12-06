@@ -37,9 +37,9 @@ Effect の作成だけでは実行やリスナーの起動は行いません。
 レスポンス生成だけを `Effect.scoped` で囲むと、ストリーミング本文の処理が終わる前にサービスを解放する可能性があります。
 HEAD レスポンスは本文が空でも、レスポンスのメタデータを保持します。
 
-Effront は転送する本文のサイズ制限を設けません。
-ホストの制限は引き続き適用されます。
-Server Function の本文をデコード前にサイズで拒否するには、ホストまたは[グローバル HTTP ミドルウェア](../guide/http.md#global)で制限してください。
+Effront はリクエスト本文に既定のサイズ制限を設けません。ネイティブホストやプロキシの制限は引き続き適用されます。
+Server Function と Query にアプリケーションの上限を設けるには、HTTP エントリーか[グローバル HTTP ミドルウェア](../guide/http.md#global)で Effect HTTP の `HttpIncomingMessage.MaxBodySize` を指定してください。
+上限を超えた場合、Effront は `Content-Length` がなくても React のデコード前に `413` を返します。上限には multipart の境界やヘッダーも含まれます。
 スコープ付き Server Function ミドルウェアは本文のデコード後に実行されます。
 
 ## makeHttpEffect {#capture}

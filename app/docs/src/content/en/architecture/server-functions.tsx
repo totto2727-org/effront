@@ -48,7 +48,8 @@ export const page: DocPage = {
       </p>
       <p>
         Multipart bodies become FormData and other bodies become text. Read and multipart-parsing
-        failures return 400. See the{" "}
+        failures return 400. A body that exceeds the configured application budget returns 413
+        before React decoding. See the{" "}
         <a href="/en/api-reference/http#handler">HTTP request-size policy</a> for transport limits.
       </p>
       <figure data-core-source={coreRuntimeSources.serverFnDecode.path}>

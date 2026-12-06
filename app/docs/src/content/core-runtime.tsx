@@ -156,8 +156,8 @@ export const isRoutedNavigation = (event: NavigateEvent) =>
   serverFnDecode: {
     path: "packages/core/src/server/server-fn-request.ts",
     language: "typescript",
-    code: `  const temporaryReferences = createTemporaryReferenceSet();
-  const body = yield* readBody(request);
+    code: `  const body = yield* readBody(request);
+  const temporaryReferences = createTemporaryReferenceSet();
   const decoded = yield* Effect.tryPromise({
     try: () =>
       decodeReply(body, {
@@ -648,7 +648,8 @@ export const coreRuntimePages: readonly DocPage[] = [
         </p>
         <p>
           multipart本文はFormData、それ以外はtextになります。
-          読み取りとmultipart解析の失敗は400です。 転送時の制限は、
+          読み取りとmultipart解析の失敗は400です。アプリケーションが設定したサイズ上限を超えると、Reactのデコード前に413を返します。
+          詳しくは、
           <a href="/ja/api-reference/http#handler">HTTPのリクエストサイズポリシー</a>
           を参照してください。
         </p>

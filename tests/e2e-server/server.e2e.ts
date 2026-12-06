@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { request as nodeRequest } from "node:http";
 
 test("native HTTP serves SSR, hydration, Server Functions and navigation", async ({
   page,
@@ -100,6 +101,34 @@ test("native hosts do not impose Effront's former request-body size cap", async 
     data: "x".repeat(10 * 1024 * 1024 + 1),
   });
   expect(response.status()).toBe(404);
+});
+
+test("an app budget refuses a streamed Server Function before React decoding", async ({
+  baseURL,
+}) => {
+  if (!baseURL) throw new Error("Expected an acceptance host URL");
+  const status = await new Promise<number | undefined>((resolve, reject) => {
+    const request = nodeRequest(`${baseURL}/`, {
+      method: "POST",
+      headers: {
+        origin: baseURL,
+        "content-type": "multipart/form-data; boundary=effront",
+        "transfer-encoding": "chunked",
+      },
+      agent: false,
+    });
+    request.on("error", reject);
+    request.setTimeout(5_000, () => request.destroy(new Error("No response to the oversize form")));
+    request.once("response", (response) => {
+      resolve(response.statusCode);
+      response.resume();
+      request.end();
+    });
+    request.write(
+      `--effront\r\nContent-Disposition: form-data; name="0"\r\n\r\n${"x".repeat(32 * 1024)}`,
+    );
+  });
+  expect(status).toBe(413);
 });
 
 test("production static policy never exposes server source or replaces missing assets with HTML", async ({
