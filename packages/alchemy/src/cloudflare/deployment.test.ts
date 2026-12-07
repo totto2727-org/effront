@@ -1,11 +1,12 @@
-import { live } from "@effect/vitest";
+import { assert, describe, expect, live } from "@effect/vitest";
+// oxlint-disable-next-line rules/require-effect-vitest -- Vitest static hoisting requires importing vi directly from vitest.
+import { vi } from "vite-plus/test";
 import type { ApplicationDefinition } from "@effront/core";
 import { CloudflareEnvironment } from "alchemy/Cloudflare";
 import { RuntimeContext } from "alchemy/RuntimeContext";
 import { Context, Effect, Layer, Option } from "effect";
 import type { Scope } from "effect";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
-import { assert, describe, expect, vi } from "vite-plus/test";
 
 import { makeApplicationHttpEffect as makeConfiguredApplicationHttpEffect } from "./application-runtime.ts";
 import { applicationHttpEffect, makeApplicationHttpEffect } from "./runtime.ts";
@@ -42,7 +43,7 @@ vi.mock("@effront/core/http", () => ({
     }),
 }));
 
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The unit renderer ignores the definition; the workerd suite exercises a constructed RSC application.
+// oxlint-disable-next-line rules/no-empty-object, typescript/no-unsafe-type-assertion -- The unit renderer ignores the definition; the workerd suite exercises a constructed RSC application.
 const application = {} as ApplicationDefinition<never, never, Capability | RuntimeContext>;
 const loadApplication = async (): Promise<typeof application> => {
   await Promise.resolve();
@@ -51,6 +52,7 @@ const loadApplication = async (): Promise<typeof application> => {
 
 const runtime = (id: string): RuntimeContext["Service"] => ({
   Type: "test",
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   env: {},
   get: () => Effect.undefined,
   id,
@@ -70,7 +72,9 @@ const withRequest = <A, E, R>(
   Exclude<Exclude<Exclude<R, RuntimeContext>, HttpServerRequest.HttpServerRequest>, Scope.Scope>
 > =>
   handler.pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideService(RuntimeContext, runtime(id)),
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideService(HttpServerRequest.HttpServerRequest, request(pathname)),
     Effect.scoped,
   );
@@ -83,13 +87,18 @@ const withConstructionServices = Effect.gen(function* () {
   const handler = yield* makeApplicationHttpEffect(loadApplication);
   return { handler, scope };
 }).pipe(
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   Effect.provideService(Capability, "captured"),
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   Effect.provideService(RuntimeContext, runtime("stale")),
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   Effect.provideService(Layer.CurrentMemoMap, Layer.makeMemoMapUnsafe()),
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   Effect.provideService(
     CloudflareEnvironment,
     Effect.die("Construction metadata is request-owned"),
   ),
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   Effect.provideService(HttpServerRequest.HttpServerRequest, request("/stale")),
   Effect.scoped,
 );
@@ -109,6 +118,7 @@ describe("application construction for Alchemy", () => {
   live("reports a missing Vite integration only when the configured handler executes", () =>
     Effect.gen(function* () {
       const construction = makeConfiguredApplicationHttpEffect<typeof application>();
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       const handler = yield* construction.pipe(Effect.provideService(Capability, "constructed"));
       const execution = withRequest(handler, "request", "/configured");
       const failure = yield* execution.pipe(Effect.catchDefect(Effect.fail), Effect.flip);
@@ -123,6 +133,7 @@ describe("application construction for Alchemy", () => {
     Effect.gen(function* () {
       const load = vi.fn<typeof loadApplication>(loadApplication);
       const construct = makeApplicationHttpEffect(load);
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       const handler = yield* construct.pipe(Effect.provideService(Capability, "constructed"));
       expect(load).not.toHaveBeenCalled();
       const response = yield* withRequest(handler, "request", "/lazy");
@@ -150,6 +161,7 @@ describe("native Alchemy request capabilities", () => {
     Effect.gen(function* () {
       const context = Context.make(Capability, "captured");
       const captured = applicationHttpEffect(loadApplication, { context });
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       const handler = captured.pipe(Effect.provideService(Capability, "live"));
       const response = yield* withRequest(handler, "current", "/override");
       expect(yield* readText(response)).toBe("live:current:/override");
@@ -161,10 +173,12 @@ describe("native Alchemy request capabilities", () => {
       const omitted = applicationHttpEffect<never, never, Capability | RuntimeContext, Capability>(
         loadApplication,
       );
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       const options: Readonly<{ context?: Context.Context<Capability> }> = {};
       const optional = applicationHttpEffect(loadApplication, options);
       const body = yield* Effect.forEach([omitted, optional], (uncaptured) =>
         Effect.gen(function* () {
+          // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
           const handler = uncaptured.pipe(Effect.provideService(Capability, "live"));
           const response = yield* withRequest(handler, "current", "/uncaptured");
           return yield* readText(response);

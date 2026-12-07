@@ -41,9 +41,11 @@ const renderFlight = Effect.fnUntraced(function* <Services>({
   const renderScope = yield* Scope.fork(parentScope);
   const release = Scope.close(renderScope, Exit.void);
   return yield* Effect.gen(function* () {
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     const fibers = yield* FiberSet.make().pipe(Scope.provide(renderScope));
     const runtime = yield* FiberSet.runtimePromise(fibers)<Services>();
     const fork = yield* FiberSet.runtime(fibers)<Services>();
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     const signal = yield* Effect.abortSignal.pipe(Scope.provide(renderScope));
     const { renderToReadableStream } = yield* Effect.promise(
       async () => import("@vitejs/plugin-rsc/rsc/server"),

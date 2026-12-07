@@ -40,6 +40,7 @@ const exercisePrimedMap = Effect.fnUntraced(function* (
   memoMap: Layer.MemoMap,
 ) {
   const application = makeProbeApplication(acquisitions);
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   const primed = getApplicationState(application).layer.pipe(Layer.provide(HttpRouter.layer));
   yield* Layer.buildWithMemoMap(primed, memoMap, yield* Effect.scope);
   const labelsAtConstruction = acquisitions.map(({ label }) => label);
@@ -65,8 +66,11 @@ describe("request acquisition with a primed host memo map", () => {
         const memoMap = Layer.makeMemoMapUnsafe();
         const initial = platformRequest("construction");
         const trace = yield* exercisePrimedMap(mode, acquisitions, memoMap).pipe(
+          // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
           Effect.provideService(External, { label: "host" }),
+          // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
           Effect.provideService(HttpServerRequest.HttpServerRequest, initial),
+          // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
           Effect.provideService(Layer.CurrentMemoMap, memoMap),
           Effect.scoped,
         );

@@ -1,4 +1,4 @@
-import { assert } from "vite-plus/test";
+import { assert } from "@effect/vitest";
 
 import type { CodeLanguage } from "./code-block.tsx";
 

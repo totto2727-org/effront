@@ -1,8 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { assert, describe, live } from "@effect/vitest";
 import { Data, Effect, FileSystem, Path, Predicate, Stream } from "effect";
 import { ChildProcess } from "effect/process";
-import { assert, describe } from "vite-plus/test";
 
 const testTimeout = 90_000;
 const archiveTimeout = "15 seconds";
@@ -213,6 +212,7 @@ const declarations = Effect.gen(function* () {
   );
   yield* resolveImports(workspace);
   yield* compileConsumer(workspace);
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }).pipe(Effect.provide(NodeServices.layer));
 
 describe("packed Alchemy declarations", () => {

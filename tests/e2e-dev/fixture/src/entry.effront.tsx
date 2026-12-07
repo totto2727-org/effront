@@ -19,6 +19,7 @@ const FindEntry = EFFRONT.Middleware.make<{ provides: CurrentEntry }>(
     if (!entry) {
       return HttpServerResponse.text("Not found", { status: 404 });
     }
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     return yield* httpEffect.pipe(Effect.provideService(CurrentEntry, entry));
   }),
 );

@@ -60,6 +60,7 @@ export const assetFiles = Effect.gen(function* () {
     public: { root: publicRoot },
   };
   return { fs, options, path, root };
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }).pipe(Effect.provide(NodeServices.layer));
 
 interface FixtureSettings {
@@ -107,15 +108,20 @@ export const startAssetServer = Effect.fnUntraced(function* (
 ) {
   const scope = yield* Scope.Scope;
   const context = yield* Layer.buildWithScope(nodeServer, scope);
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   const fs = yield* FileSystem.FileSystem.pipe(Effect.provideContext(context));
   const opened: string[] = [];
   const layer = instrumentFilesystem(fs, opened, settings);
   const handler = yield* withAssets(application, options).pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideService(FileSystem.FileSystem, layer),
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideContext(context),
   );
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   yield* HttpServer.serveEffect(handler).pipe(Effect.provideContext(context));
   const origin = yield* HttpServer.addressFormattedWith(Effect.succeed).pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideContext(context),
   );
   return { opened, origin };
@@ -123,17 +129,20 @@ export const startAssetServer = Effect.fnUntraced(function* (
 
 export const standardAssetServer = Effect.gen(function* () {
   const { options } = yield* assetFiles;
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   return yield* startAssetServer(options, {});
 });
 
 export const requestAsset = (
   url: string,
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   options: Pick<HttpClientRequest.Options, "headers" | "method"> = {},
 ): Effect.Effect<HttpClientResponse.HttpClientResponse, HttpClientError.HttpClientError> => {
   // Each test owns its listener. Close connections after their response so scope teardown need not wait for keep-alive.
   const request = HttpClientRequest.make(options.method ?? "GET")(url, options).pipe(
     HttpClientRequest.setHeader("connection", "close"),
   );
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   return HttpClient.execute(request).pipe(Effect.provide(FetchHttpClient.layer));
 };
 

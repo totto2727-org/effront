@@ -25,6 +25,7 @@ const forwardingHandler = Effect.gen(function* () {
     .Routes.make({ layout: shell })
     .page("/probe", page);
   const app = EFFRONT.make({ layer: Layer.effect(External, External), routes });
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   const http = yield* makeHttpEffect(app).pipe(Effect.provideService(External, external));
   return { forwarded, handle: HttpEffect.toWebHandler(http) };
 });
@@ -48,6 +49,7 @@ const failAcquisition = Effect.fnUntraced(function* (
   const app = EFFRONT.make({ layer, routes });
   const native = platformRequest("failure");
   return yield* toHttpEffect(app).pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideService(HttpServerRequest.HttpServerRequest, native),
     Effect.flip,
     Effect.scoped,

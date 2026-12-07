@@ -14,9 +14,12 @@ const BrowserServicesLayer = Layer.mergeAll(
   BrowserRenderStatus.layer,
   FlightClient.layer,
   NavigationApi.layer,
+  // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
 ).pipe(Layer.provide(InitialFlightStream.layer));
 
 export const withBrowserServices = Function.flow(
+  // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
   Layer.provideMerge(BrowserServicesLayer),
+  // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
   Layer.provide(BrowserHttpClient.layerFetch),
 );

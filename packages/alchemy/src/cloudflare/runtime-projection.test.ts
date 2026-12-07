@@ -1,3 +1,4 @@
+import { assert, describe, expect, test } from "@effect/vitest";
 // oxlint-disable-next-line rules/no-node-imports -- The real Vite build must mark the Node host's built-ins as external.
 import { builtinModules } from "node:module";
 // oxlint-disable-next-line rules/no-node-imports -- The fixture build uses a path derived from this test's module URL.
@@ -7,7 +8,6 @@ import * as Cloudflare from "alchemy/Cloudflare";
 import { Data, Predicate } from "effect";
 import { build } from "vite";
 import type { Plugin } from "vite";
-import { assert, describe, expect, test } from "vite-plus/test";
 
 import { alchemyRuntimeProjection } from "./runtime-projection.ts";
 
@@ -26,6 +26,7 @@ const invokeHook = (hook: object, args: unknown[]): unknown => {
   if (!Predicate.isFunction(hook)) {
     throw new InvalidProjectionFixture({ message: "Expected a callable Vite hook." });
   }
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   const result: unknown = Reflect.apply(hook, {}, args);
   return result;
 };

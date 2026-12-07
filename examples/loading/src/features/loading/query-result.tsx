@@ -29,7 +29,9 @@ const fetchQuery = Effect.fn("LoadingQuery.fetch")(function* (item: number) {
 
 const loadQuery = async (item: number): Promise<string> => {
   const request = fetchQuery(item).pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     Effect.provide(FetchHttpClient.layer),
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     Effect.provideService(FetchHttpClient.RequestInit, { cache: "no-store" }),
   );
   // oxlint-disable-next-line rules/no-effect-runtime-run -- TanStack Query owns this independent browser query invocation.

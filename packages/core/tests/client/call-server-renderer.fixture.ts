@@ -1,5 +1,5 @@
+import { vi } from "@effect/vitest";
 import { Effect, Layer, MutableRef } from "effect";
-import { vi } from "vitest";
 
 import { BrowserEffectRunner } from "#core/client/browser-effect-runner.ts";
 import { BrowserRenderer } from "#core/client/browser-renderer.ts";
@@ -44,6 +44,7 @@ export const openSubmittedRoute = Effect.fnUntraced(function* (completed: Effect
     routeLoaderFor(() => cached),
     RouteRefresher.layerTest({ interruptCurrentRouteRefresh: Effect.void }),
   );
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   yield* listen(dependencies).pipe(Effect.provide(withoutNetwork));
   const value = yield* observePromise(invokeServerFn("save"));
   const refresh = yield* publication.read();

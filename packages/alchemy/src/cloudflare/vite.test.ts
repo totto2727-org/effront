@@ -1,10 +1,9 @@
 import { NodeServices } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { assert, describe, expect, live, test } from "@effect/vitest";
 import { effront } from "@effront/vite";
 import { Data, Effect, Path, Predicate } from "effect";
 import { normalizePath, resolveConfig } from "vite";
 import type { Plugin, ResolvedConfig, UserConfig } from "vite";
-import { assert, describe, expect, test } from "vite-plus/test";
 
 import { effrontAlchemy } from "./vite.ts";
 
@@ -37,9 +36,11 @@ const resolveConfiguredFixture = Effect.fnUntraced(function* (
       ),
   });
   return { config, path, root };
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }, Effect.provide(NodeServices.layer));
 
 const resolveFixture = (
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   options: UserConfig = {},
   mode: "serve" | "build" = "build",
 ): ReturnType<typeof resolveConfiguredFixture> => resolveConfiguredFixture(options, mode);
@@ -56,6 +57,7 @@ const invoke = (hook: object | undefined, args: unknown[]): unknown => {
   if (!Predicate.isFunction(handle)) {
     throw new InvalidViteFixture({ cause: handle, message: "Expected a callable Vite hook." });
   }
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   const output: unknown = Reflect.apply(handle, {}, args);
   return output;
 };
@@ -157,6 +159,7 @@ const resolveHost = Effect.gen(function* () {
   const fixture = new URL("../../../../tests/e2e-alchemy/vite.config.ts", import.meta.url);
   const configFile = yield* path.fromFileUrl(fixture);
   return yield* Effect.promise(async () => resolveConfig({ configFile }, "serve"));
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }).pipe(Effect.provide(NodeServices.layer));
 
 describe("build host for Alchemy", () => {
@@ -184,6 +187,7 @@ describe("build host for Alchemy", () => {
       expect(rsc?.optimizeDeps.include).toContain("consumer-dependency");
       expect(ssr?.optimizeDeps.exclude).toContain("consumer-exclusion");
       const { config: configure } = pluginFor(config, bridgeName);
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       const contribution = invoke(configure, [{}]);
       expect(hasOptimizerOverride(contribution)).toBe(false);
     }),

@@ -1,9 +1,9 @@
+import { describe, expect, test } from "@effect/vitest";
 // oxlint-disable-next-line rules/no-node-imports -- Vite's configuration tests resolve a fixture on the current host.
 import { fileURLToPath } from "node:url";
 // oxlint-disable-next-line rules/no-node-imports -- Expected build outputs use the host filesystem's path separator.
 import path from "node:path";
 
-import { describe, expect, test } from "vitest";
 import { resolveConfig } from "vite";
 import type { ResolvedConfig, UserConfig } from "vite";
 
@@ -23,6 +23,7 @@ const resolveViteConfig = async (config: UserConfig): Promise<ResolvedConfig> =>
     "production",
   );
 
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 const resolveCloudflareConfig = async (config: UserConfig = {}): Promise<ResolvedConfig> =>
   resolveViteConfig({
     ...config,

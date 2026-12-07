@@ -12,6 +12,7 @@ class RequestLabel extends Context.Service<RequestLabel, Readonly<{ value: strin
 const runtimeWithLabel = (
   value: string,
 ): Effect.Effect<RenderRuntime<RequestLabel>, never, Scope.Scope> =>
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   FiberSet.makeRuntimePromise<RequestLabel>().pipe(Effect.provideService(RequestLabel, { value }));
 
 describe("renderRuntimeContext", () => {

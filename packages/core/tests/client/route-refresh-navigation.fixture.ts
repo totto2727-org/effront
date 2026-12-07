@@ -1,5 +1,5 @@
+import { vi } from "@effect/vitest";
 import type { Effect, Layer } from "effect";
-import { vi } from "vitest";
 
 import { NavigationApi } from "#core/client/navigation-api.ts";
 

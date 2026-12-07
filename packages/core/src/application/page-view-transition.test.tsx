@@ -61,21 +61,25 @@ it.effect("enables page transitions without requiring a service Layer", () =>
 it.effect("reads application Layer settings in the request render runtime", () =>
   Effect.gen(function* () {
     expect(yield* renderBoundary()).toMatchObject(applicationSettings);
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   }).pipe(Effect.provide(Layer.succeed(PageViewTransition, applicationSettings))),
 );
 
 it.effect("allows static and parameterized pages to disable or re-enable transitions", () =>
-  Effect.forEach([false, true], (parameterized) =>
-    Effect.gen(function* () {
-      expect(yield* renderBoundary(false, parameterized)).toStrictEqual({ enabled: false });
-      expect(
-        yield* renderBoundary({ enabled: true, share: "page-share" }, parameterized),
-      ).toMatchObject({
-        default: "application",
-        enabled: true,
-        share: "page-share",
-      });
-    }),
+  Effect.forEach(
+    [false, true],
+    (parameterized) =>
+      Effect.gen(function* () {
+        expect(yield* renderBoundary(false, parameterized)).toStrictEqual({ enabled: false });
+        expect(
+          yield* renderBoundary({ enabled: true, share: "page-share" }, parameterized),
+        ).toMatchObject({
+          default: "application",
+          enabled: true,
+          share: "page-share",
+        });
+      }),
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   ).pipe(Effect.provide(Layer.succeed(PageViewTransition, applicationSettings))),
 );
 
@@ -83,6 +87,7 @@ it.effect("keeps concurrent request overrides isolated", () =>
   Effect.gen(function* () {
     const results = yield* Effect.all(
       ["first", "second"].map((defaultClass) =>
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
         renderBoundary().pipe(Effect.provideService(PageViewTransition, { default: defaultClass })),
       ),
       { concurrency: "unbounded" },
@@ -102,6 +107,7 @@ it.effect("retains the built-in type policy with a partial application Layer", (
       },
       enter: "application-enter",
     });
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   }).pipe(Effect.provide(Layer.succeed(PageViewTransition, { enter: "application-enter" }))),
 );
 

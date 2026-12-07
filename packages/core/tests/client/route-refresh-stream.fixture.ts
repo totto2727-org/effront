@@ -1,5 +1,5 @@
+import { vi } from "@effect/vitest";
 import { Deferred, Effect, Function, Queue } from "effect";
-import { vi } from "vitest";
 
 import { BrowserRenderer } from "#core/client/browser-renderer.ts";
 import type { BrowserRender } from "#core/client/browser-renderer.ts";

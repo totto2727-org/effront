@@ -28,6 +28,7 @@ describe("eFFRONT.Page.make", () => {
     const Page = ServiceFreeEFFRONT.Page.make({ render: () => Effect.succeed(emptyNode) });
 
     const render = (): unknown =>
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       getPageState(Page).component({ params: pageParams.Encoded({ value: {} }) });
     expect(render).toThrow(
       expect.objectContaining({
@@ -61,6 +62,7 @@ it.effect("decodes dynamic route params before invoking the render operation", (
     expect(rendered).toBe("hello sunday");
     expect(getPageState(PageComponent).decodeParams).not.toBeNull();
     expect(Object.isFrozen(PageComponent)).toBe(true);
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   }).pipe(Effect.provideService(Greeting, { value: "hello" })),
 );
 
@@ -80,12 +82,14 @@ it.effect("runs an Effect.fn operation with request services", () =>
 
     const rendered = yield* Effect.promise(async () =>
       getEFFRONTIdentity(App).renderRuntime.bind(runtime, [], async () =>
+        // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
         getPageState(PageComponent).component({ params: pageParams.Encoded({ value: {} }) }),
       ),
     );
 
     expect(rendered).toBe("hello from the request");
     expect(getPageState(PageComponent).decodeParams).toBeNull();
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   }).pipe(Effect.provideService(Greeting, { value: "hello from the request" })),
 );
 
@@ -120,6 +124,7 @@ it.effect("interrupts the page operation when its request scope closes", () =>
     });
     const { renderRuntime } = getEFFRONTIdentity(App);
     const execution = renderRuntime.bind(runtime, [], async () =>
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       getPageState(Page).component({ params: pageParams.Encoded({ value: {} }) }),
     );
     const observed = yield* closeDuring(execution);

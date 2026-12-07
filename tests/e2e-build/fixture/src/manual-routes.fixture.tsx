@@ -25,6 +25,7 @@ const FindEntry = EFFRONT.Middleware.make<{ provides: CurrentEntry }>(
     if (Predicate.isNullish(entry)) {
       return HttpServerResponse.text("Not found", { status: missing });
     }
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     return yield* httpEffect.pipe(Effect.provideService(CurrentEntry, entry));
   }),
 );

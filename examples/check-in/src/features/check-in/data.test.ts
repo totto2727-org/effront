@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "@effect/vitest";
+
 import { makeCheckInStore } from "./data.ts";
 
 describe("check-in store", () => {

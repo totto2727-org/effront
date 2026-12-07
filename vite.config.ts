@@ -7,7 +7,6 @@ import { defineConfig } from "vite-plus";
 // Regenerate effective exclusions from reachable .gitignore files on every config load.
 const ignorePatterns = await generateIgnorePatterns(new URL(".", import.meta.url));
 
-// oxlint-disable-next-line import/no-default-export -- VitePlus reads the root configuration through its default export.
 export default defineConfig({
   fmt: { ignorePatterns },
   lint: {

@@ -1,4 +1,4 @@
-import { assert, describe, expect, test } from "vite-plus/test";
+import { assert, describe, expect, test } from "@effect/vitest";
 
 import type { FetchHandler } from "#core/workers.ts";
 import { makeApplication } from "./userland-http.fixture.ts";

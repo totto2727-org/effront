@@ -1,8 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { describe, expect, live } from "@effect/vitest";
 import { Data, Effect, Path, Stream } from "effect";
 import { ChildProcess } from "effect/process";
-import { describe, expect } from "vite-plus/test";
 
 const testTimeout = 20_000;
 const entries = [
@@ -52,6 +51,7 @@ const evaluate = Effect.fnUntraced(
   },
   Effect.scoped,
   Effect.timeout("15 seconds"),
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   Effect.provide(NodeServices.layer),
 );
 

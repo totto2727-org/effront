@@ -55,6 +55,7 @@ export const textFrom = (stream: ReadableStream<Uint8Array>): Effect.Effect<stri
 const flightQueue = (html: string, nonce?: string): EmbeddedFlightChunk[] => {
   const nonceAttribute = Predicate.isNullish(nonce) ? "" : ` nonce="${nonce}"`;
   const scripts = html.matchAll(new RegExp(`<script${nonceAttribute}>(.*?)<\\/script>`, "gu"));
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   const self: { __FLIGHT_DATA?: EmbeddedFlightChunk[] } = {};
   const context = createContext({ Uint8Array, atob, self });
   const firstCapture = 1;

@@ -1,3 +1,4 @@
+import { describe, expect, test } from "@effect/vitest";
 // oxlint-disable-next-line rules/no-node-imports -- Measure the installed TypeScript compiler in a separate process.
 import { execFile } from "node:child_process";
 // oxlint-disable-next-line rules/no-node-imports -- The benchmark writes and disposes actual compiler inputs.
@@ -8,7 +9,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { Data, Predicate } from "effect";
-import { describe, expect, test } from "vitest";
 
 const compilerTimeout = 30_000;
 const pair = 2;

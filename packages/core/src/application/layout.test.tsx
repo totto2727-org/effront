@@ -90,6 +90,7 @@ it.effect("runs an Effect operation with children and request services", () =>
         </body>
       </html>,
     );
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   }).pipe(Effect.provideService(ShellTitle, { value: "Request title" })),
 );
 

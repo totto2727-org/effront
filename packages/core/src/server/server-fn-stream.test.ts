@@ -38,6 +38,7 @@ it.effect("preserves stream values and finishes its producer before request scop
     const events: string[] = [];
     const scope = yield* recordedScope(events);
     const source = Stream.make("one", "two").pipe(Stream.ensuring(producerFinalizer(events)));
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     const readable = yield* serverFnStream(source).pipe(Scope.provide(scope));
     yield* collectOpeningValues(readable.getReader());
     expect(events).toStrictEqual(["producer finalized"]);
@@ -125,6 +126,7 @@ it.effect.each(states)(
       const events: string[] = [];
       const probe = yield* producerInspection(events);
       const scope = yield* recordedScope(events);
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       const readable = yield* serverFnStream(probe.source).pipe(Scope.provide(scope));
       const reader = state === "unlocked" ? undefined : readable.getReader();
       yield* Deferred.await(probe.started);
@@ -148,6 +150,7 @@ const observeTerminatedReader = Effect.fnUntraced(function* (source: Stream.Stre
   const tracked = source.pipe(
     Stream.ensuring(Ref.update(count, (previous) => previous + finalizerCount)),
   );
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   const readable = yield* serverFnStream(tracked).pipe(Scope.provide(scope));
   const exit = yield* Effect.exit(readChunk(readable.getReader()));
   assert.strictEqual(yield* Ref.get(count), finalizerCount);

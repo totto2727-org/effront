@@ -1,5 +1,5 @@
+import { expectTypeOf } from "@effect/vitest";
 import { Context, Effect, Layer, Option, Schema } from "effect";
-import { expectTypeOf } from "vite-plus/test";
 
 import type { ApplicationServices } from "#core/application/definition.tsx";
 import { Application } from "#core/application/effront.ts";
@@ -40,6 +40,7 @@ const serviceRoutes = ServiceEFFRONT.Routes.make({ layout: ServiceRootLayout }).
   "/",
   ServicePage,
 );
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 const incompleteLayer = Layer.effect(PageService, Effect.as(LayerDependency, PageService.of({})));
 EFFRONT.make({
   // @ts-expect-error The application root must define a Layout.
@@ -75,6 +76,7 @@ const layoutServicePageOptions = {
 // @ts-expect-error LayoutService is not part of this application's declared contracts.
 NarrowEFFRONT.Page.make(layoutServicePageOptions);
 const ProvideLayoutService = NarrowEFFRONT.Middleware.make<{ provides: LayoutServiceKey }>(
+  // oxlint-disable-next-line rules/no-effect-provide, rules/no-empty-object -- The test harness provides scoped test layers or services. The test fixture or API requires an empty object literal.
   (httpEffect) => httpEffect.pipe(Effect.provideService(LayoutService, LayoutService.of({}))),
 );
 const LayoutServiceEFFRONT = NarrowEFFRONT.withMiddleware(ProvideLayoutService);
@@ -83,7 +85,9 @@ const ProvideLayoutDependencies = NarrowEFFRONT.Middleware.make<{
   provides: LayoutServiceKey | LayerDependencyKey;
 }>((httpEffect) =>
   httpEffect.pipe(
+    // oxlint-disable-next-line rules/no-effect-provide, rules/no-empty-object -- The test harness provides scoped test layers or services. The test fixture or API requires an empty object literal.
     Effect.provideService(LayoutService, LayoutService.of({})),
+    // oxlint-disable-next-line rules/no-effect-provide, rules/no-empty-object -- The test harness provides scoped test layers or services. The test fixture or API requires an empty object literal.
     Effect.provideService(LayerDependency, LayerDependency.of({})),
   ),
 );
@@ -165,8 +169,11 @@ const ServiceUniverseLayout = ServiceUniverseEFFRONT.Layout.make({
 const ServiceUniversePage = ServiceUniverseEFFRONT.Page.make({
   render: () => Effect.succeed(emptyContent),
 });
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 const layoutLayer = Layer.succeed(LayoutService, LayoutService.of({}));
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 const pageLayer = Layer.succeed(PageService, PageService.of({}));
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 const nestedPageLayer = Layer.succeed(NestedPageService, NestedPageService.of({}));
 const ServiceUniverseApp = ServiceUniverseEFFRONT.make({
   layer: Layer.mergeAll(layoutLayer, pageLayer, nestedPageLayer),

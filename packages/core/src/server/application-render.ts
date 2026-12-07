@@ -14,6 +14,7 @@ import { FlightRenderer } from "./flight-renderer.tsx";
 import { initialPageOutcome } from "./request-outcome.ts";
 import type { RequestOutcome } from "./request-outcome.ts";
 
+// oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
 const emptyEncodedParams: EncodedPageParams = Object.freeze({});
 
 type RenderDestinationOptions<Services> = RequestOutcome &

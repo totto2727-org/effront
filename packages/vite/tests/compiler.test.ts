@@ -1,10 +1,9 @@
 import { NodeServices } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { assert, describe, expect, live } from "@effect/vitest";
 import { effront } from "@effront/vite";
 import react from "@vitejs/plugin-react";
 import { Effect, Path } from "effect";
 import type { DevEnvironment, ViteDevServer } from "vite";
-import { assert, describe, expect } from "vitest";
 
 import { exampleRoot, fixtureDirectory, quietServer, startVite } from "./vite-fixture.ts";
 
@@ -25,6 +24,7 @@ const openCompiler = Effect.fnUntraced(function* (compiler: boolean) {
       middlewareMode: true,
     },
   });
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }, Effect.provide(NodeServices.layer));
 
 const environment = (server: ViteDevServer, name: string): DevEnvironment => {
@@ -48,6 +48,7 @@ const resolveReact = Effect.fnUntraced(function* (runtime: DevEnvironment) {
     runtime.pluginContainer.resolveId("react", importer),
   );
   return resolved?.id;
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }, Effect.provide(NodeServices.layer));
 
 // Exercise the real Vite module pipeline. The browser suite runs the artifacts in workerd.

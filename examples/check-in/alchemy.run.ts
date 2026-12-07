@@ -12,5 +12,4 @@ const stack = Stack(
   }),
 );
 
-// oxlint-disable-next-line import/no-default-export -- The Alchemy CLI loads the default stack from this entry.
 export default stack;

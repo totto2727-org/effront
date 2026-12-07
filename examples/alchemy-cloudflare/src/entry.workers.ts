@@ -16,6 +16,7 @@ const runWorker = Effect.gen(function* () {
 type NativeRequirements = Effect.Services<typeof runWorker>;
 
 export const workerLayer = (
+  // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
   deployment: Pick<Cloudflare.WorkerProps, "domain" | "preview"> = {},
 ): ReturnType<typeof Worker.make<never, NativeRequirements>> =>
   Worker.make(

@@ -10,6 +10,7 @@ import { Data, Deferred, Effect, Fiber, Function, Layer } from "effect";
 import type { Scope } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
+// oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 const FlightClientLayer = FlightClient.layer.pipe(Layer.provide(InitialFlightStream.layer));
 // oxlint-disable-next-line unicorn/no-null -- The Navigation API and Flight encode absent slots as null.
 const emptySlot = null;
@@ -88,6 +89,7 @@ const makeFlightClientLayer = (
         loadInitial: Effect.succeed({ completed, payload: flightPayload(initialRouteTree) }),
       });
     }),
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   ).pipe(Layer.provide(FlightClientLayer));
 
 export const makeRouteLoader = (
@@ -98,7 +100,9 @@ export const makeRouteLoader = (
   Effect.gen(function* () {
     const initialized = yield* Deferred.make<RouteLoader["Service"]>();
     const routeLoaderLayer = RouteLoader.layer.pipe(
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       Layer.provide(makeFlightClientLayer(initialRouteTree, initialFlightCompleted)),
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       Layer.provide(makeNavigationApiLayer(history)),
     );
     const initializedRouteLoaderLayer = Layer.effectDiscard(
@@ -107,6 +111,7 @@ export const makeRouteLoader = (
         yield* routeLoader.loadInitial;
         yield* Deferred.succeed(initialized, routeLoader);
       }),
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     ).pipe(Layer.provideMerge(routeLoaderLayer));
     const running = yield* Layer.launch(initializedRouteLoaderLayer).pipe(Effect.forkScoped);
     return yield* Effect.raceFirst(Deferred.await(initialized), Fiber.join(running));

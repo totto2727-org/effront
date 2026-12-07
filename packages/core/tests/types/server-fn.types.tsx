@@ -1,7 +1,7 @@
+import { expectTypeOf } from "@effect/vitest";
 import { Context, Effect, Option, Schema, Stream } from "effect";
 import { useActionState } from "react";
 import type { ReactNode } from "react";
-import { expectTypeOf } from "vitest";
 
 import { Application } from "#core/application/effront.ts";
 import { query, stream, streamAtom } from "#core/query.ts";
@@ -100,6 +100,7 @@ EFFRONT.ServerFn.make({
   input: [Schema.String, ServiceSchema],
 });
 const ProvideDecoder = EFFRONT.Middleware.make<{ provides: DecoderService }>((operation) =>
+  // oxlint-disable-next-line rules/no-effect-provide, rules/no-empty-object -- The test harness provides scoped test layers or services. The test fixture or API requires an empty object literal.
   operation.pipe(Effect.provideService(DecoderService, {})),
 );
 EFFRONT.withMiddleware(ProvideDecoder).ServerFn.make({

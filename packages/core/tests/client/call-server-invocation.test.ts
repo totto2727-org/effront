@@ -1,9 +1,8 @@
 import { invokeServerFn, resetReactClient } from "./call-server-react.fixture.ts";
 
-import { beforeEach, describe, expect, it } from "@effect/vitest";
+import { beforeEach, describe, expect, it, vi } from "@effect/vitest";
 import { encodeReply } from "@vitejs/plugin-rsc/browser";
 import { Effect, Exit, Option, Predicate } from "effect";
-import { vi } from "vitest";
 
 import { FlightClient } from "#core/client/flight-client.ts";
 import { flightResources } from "#core/client/flight-client-model.ts";

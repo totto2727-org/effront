@@ -17,10 +17,10 @@ const stack = Stack(
     const { stage } = yield* Stack;
     const other = stage.startsWith("preview-") ? yield* preview : local;
     const worker = stage === "production" ? production : other;
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     const site = yield* Docs.pipe(Effect.provide(worker));
     return { url: site.url };
   }),
 );
 
-// oxlint-disable-next-line import/no-default-export -- The Alchemy CLI consumes this stack from the default export.
 export default stack;

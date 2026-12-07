@@ -100,6 +100,7 @@ export type EffrontAlchemyOptions = Readonly<{
  * @param {EffrontAlchemyOptions} options - Optional Worker entry relative to the Vite root.
  * @returns {PluginOption[]} The Worker bridge, configured loader, and runtime compilation plugins.
  */
+// oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
 export const effrontAlchemy = (options: EffrontAlchemyOptions = {}): PluginOption[] => {
   const workerEntry = options.worker ?? "./src/entry.workers.ts";
   if (!workerEntry) {

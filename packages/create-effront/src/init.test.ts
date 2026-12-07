@@ -1,7 +1,6 @@
 import { NodeServices } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { describe, expect, live } from "@effect/vitest";
 import { Array, Effect, Schema } from "effect";
-import { describe, expect } from "vitest";
 
 import {
   decodeJson,
@@ -82,6 +81,7 @@ describe("shared starter application", () => {
       );
       expect(yield* fs.readDirectory(directory)).not.toContain("bunfig.toml");
       yield* expectPnpmConfiguration(directory, platform);
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 
@@ -105,6 +105,7 @@ describe("shared starter application", () => {
         "lint: createLintConfig(ignorePatterns)",
       ];
       expect(required.filter((item) => !config.includes(item))).toStrictEqual([]);
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 });
@@ -145,6 +146,7 @@ describe("generated host parity", () => {
           fs.readFileString(path.join(example, file)),
         );
         expect(generated).toStrictEqual(reference);
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       }).pipe(Effect.provide(NodeServices.layer)),
   );
 });
@@ -161,10 +163,12 @@ describe("standalone Worker starter", () => {
         scripts: { deploy: "wrangler deploy" },
       });
       const forbidden = ["@effront/alchemy", "alchemy", "@effront/server"];
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       const dependencies = Object.keys(manifest.dependencies ?? {});
       expect(forbidden.filter((name) => dependencies.includes(name))).toStrictEqual([]);
       expect(yield* fs.readDirectory(directory)).not.toContain("alchemy.run.ts");
       expect(yield* fs.readDirectory(path.join(directory, "src"))).not.toContain("entry.server.ts");
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 
@@ -184,6 +188,7 @@ describe("standalone Worker starter", () => {
         (name) => name === "vars" || name === "assets",
       );
       expect(separateBindings).toStrictEqual([]);
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 });
@@ -199,6 +204,7 @@ describe("starter for an Alchemy Worker", () => {
       expect(manifest.dependencies).not.toHaveProperty("@effront/server");
       expect(yield* fs.readDirectory(directory)).not.toContain("wrangler.json");
       expect(yield* fs.readDirectory(path.join(directory, "src"))).not.toContain("entry.server.ts");
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 
@@ -213,6 +219,7 @@ describe("starter for an Alchemy Worker", () => {
       expect(config).not.toContain("server:");
       expect(runner).toContain('"alchemy-cloudflare"');
       expect(worker).not.toContain("dev: { port:");
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 });
@@ -229,12 +236,13 @@ describe("native development servers", () => {
         const environmentOverrides = [
           'PORT: port = ""',
           'HOST: hostname = ""',
-          "...(String.isNonEmpty(port) ? { port: Number(port) } : {})",
-          "...(String.isNonEmpty(hostname) ? { hostname } : {})",
+          "...(String.isNonEmpty(port) ? { port: Number(port) } : undefined)",
+          "...(String.isNonEmpty(hostname) ? { hostname } : undefined)",
         ];
         expect(environmentOverrides.filter((item) => !server.includes(item))).toStrictEqual([]);
         expect(server).not.toContain("port: undefined");
         expect(server).not.toMatch(/1340|1343|127\.0\.0\.1/u);
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       }).pipe(Effect.provide(NodeServices.layer)),
   );
 });

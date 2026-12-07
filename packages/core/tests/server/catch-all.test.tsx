@@ -50,6 +50,7 @@ const compare = async (
 ): Promise<void> => {
   const request = new Request(`${origin}${pathname}`, { headers: { accept }, method });
   const reference = await native(request.clone());
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   const response = await effront(request, {}, {});
   expect(response.status).toBe(reference.status);
   if (method === "GET" && reference.status === ok) {
@@ -111,6 +112,7 @@ describe("catch-all matching and decoding", () => {
 });
 
 const expectUnknown = async (handler: FetchHandler, pathname: string): Promise<void> => {
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   const response = await handler(new Request(`${origin}${pathname}`), {}, {});
   expect(response.status).toBe(notFound);
   await response.body?.cancel();
@@ -118,6 +120,7 @@ const expectUnknown = async (handler: FetchHandler, pathname: string): Promise<v
 
 const expectRejectedParams = async (handler: FetchHandler, accept: string): Promise<void> => {
   const request = new Request(`${origin}/manual/not/allowed`, { headers: { accept } });
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   const response = await handler(request, {}, {});
   expect(response.status).toBe(notFound);
   expect(response.headers.get("vary")).toBe("Accept");
@@ -130,6 +133,7 @@ describe("catch-all HTTP responses", () => {
     expect.hasAssertions();
     const handler = makeHandler();
     const request = new Request(`${origin}/manual/a/b`, { method: "HEAD" });
+    // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
     const head = await handler(request, {}, {});
     expect(head.status).toBe(ok);
     await expect(head.text()).resolves.toBe("");

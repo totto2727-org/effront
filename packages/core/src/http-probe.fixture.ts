@@ -73,7 +73,9 @@ export const makeProbeApplication = (
 const capture = Effect.fnUntraced(function* (application: ProbeApplication) {
   const stale = platformRequest("stale");
   return yield* makeHttpEffect(application).pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideService(External, { label: "captured" }),
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideService(HttpServerRequest.HttpServerRequest, stale),
     Effect.scoped,
   );

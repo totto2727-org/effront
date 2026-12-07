@@ -1,10 +1,12 @@
+import { afterAll, beforeAll, describe, expect, test } from "@effect/vitest";
+// oxlint-disable-next-line rules/require-effect-vitest -- Vitest static hoisting requires importing vi directly from vitest.
+import { vi } from "vite-plus/test";
 import { Math } from "@effront/markdown/math";
 import { Math as ComarkMath } from "@comark/react/components/Math";
 import type { MermaidProps } from "@comark/react/components/Mermaid";
 import type { ReactElement } from "react";
 import type * as ReactDOM from "react-dom";
 import { renderToReadableStream } from "react-dom/server.edge";
-import { afterAll, beforeAll, describe, expect, test, vi } from "vite-plus/test";
 
 const { ready, upstreamMermaid } = vi.hoisted(() => ({
   ready: Promise.resolve(),

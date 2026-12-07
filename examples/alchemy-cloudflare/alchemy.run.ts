@@ -13,10 +13,10 @@ const stack = Stack(
   Effect.gen(function* () {
     const { stage } = yield* Stack;
     const layer = stage.startsWith("preview-") ? yield* preview : local;
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     const site = yield* Worker.pipe(Effect.provide(layer));
     return { url: site.url };
   }),
 );
 
-// oxlint-disable-next-line import/no-default-export -- The Alchemy CLI loads the stack from this entry’s default export.
 export default stack;

@@ -44,6 +44,7 @@ const mount = (
     index: undefined,
     root: options.root,
     spa: false,
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
   }).pipe(Effect.provide(HttpPlatform.layer));
 
 const before = (value: string, separator: string): string =>
@@ -120,6 +121,7 @@ export const withAssets = <E, R>(
       }
       const incoming = isClient ? stripClientPrefix(request, prefix) : request;
       return yield* serve.pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
         Effect.provideService(HttpServerRequest.HttpServerRequest, incoming),
         Effect.catchIf(
           (error) => Predicate.isTagged(error.reason, "RouteNotFound"),

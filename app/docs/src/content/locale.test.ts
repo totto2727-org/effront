@@ -1,6 +1,7 @@
 import { describe, expect, it, test } from "@effect/vitest";
-import { Array, Cause, Effect, Exit } from "effect";
+// oxlint-disable-next-line rules/require-effect-vitest -- Vitest static hoisting requires importing vi directly from vitest.
 import { vi } from "vite-plus/test";
+import { Array, Cause, Effect, Exit } from "effect";
 
 import { documentLocale, documentPath, localizedPath, localizeDocumentLink } from "./locale.ts";
 import { localizedMarkdownPages, markdownPages } from "./markdown.tsx";

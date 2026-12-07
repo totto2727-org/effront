@@ -1,5 +1,5 @@
+import { vi } from "@effect/vitest";
 import { Effect, Function, MutableRef } from "effect";
-import { vi } from "vitest";
 
 // oxlint-disable-next-line unicorn/no-null -- The browser's Navigation API represents absent fields with null.
 export const absentNavigationValue = null;
@@ -74,6 +74,7 @@ const targetFor = ({
 });
 
 export const makeNavigationEvent = (
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   overrides: TestNavigateEventOverrides = {},
 ): PendingNavigation => {
   const interception = MutableRef.make<NavigationInterceptOptions | null>(absentNavigationValue);

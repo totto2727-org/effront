@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, it } from "@effect/vitest";
+import { afterEach, describe, expect, it, vi } from "@effect/vitest";
 import { Effect } from "effect";
-import { vi } from "vitest";
 
 import { navigationMode } from "./browser-capabilities.ts";
 
@@ -11,6 +10,7 @@ describe("browser navigation capabilities", () => {
 
   it.effect("uses document navigation without the Navigation API", () =>
     Effect.gen(function* () {
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       vi.stubGlobal("window", {});
       expect(yield* navigationMode).toBe("Document");
     }),

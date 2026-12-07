@@ -1,5 +1,5 @@
+import { describe, expect, test } from "@effect/vitest";
 import { Array } from "effect";
-import { describe, expect, test } from "vite-plus/test";
 
 import { locales, matchingTerms } from "./pages-platform-fixtures.ts";
 import { render, text, textOf } from "./pages-render.fixture.ts";

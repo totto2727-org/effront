@@ -100,6 +100,7 @@ export const makeApplication = (): ApplicationFixture => {
   const ProvideRequestInfo = EFFRONT.Middleware.make<{ provides: RequestInfoKey }>((httpEffect) =>
     Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       return yield* httpEffect.pipe(Effect.provideService(RequestInfo, { url: request.url }));
     }),
   );
@@ -110,6 +111,7 @@ export const makeApplication = (): ApplicationFixture => {
     render: () => Effect.die("Pure HTTP tests must not invoke Flight or HTML rendering."),
   });
   const app = EFFRONT.make({
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     layer: nativeRoutes.pipe(Layer.provideMerge(services)),
     routes: Scoped.withMiddleware(Respond).Routes.make({ layout: Layout }).page("/page", Page),
   });

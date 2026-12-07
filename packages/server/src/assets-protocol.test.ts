@@ -1,8 +1,7 @@
 import { NodeHttpServer } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { describe, expect, live } from "@effect/vitest";
 import { Context, Deferred, Effect, Result } from "effect";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
-import { describe, expect } from "vitest";
 
 import {
   applicationStatus,
@@ -95,6 +94,7 @@ describe("native static URL handling", () => {
       const filename = "literal%2e%2e?# 日本語.txt";
       yield* fs.writeFileString(path.join(root, "client", filename), "encoded filename");
       const mount = { ...options, client: { ...options.client, prefix: "/nested/assets/" } };
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       const { origin } = yield* startAssetServer(mount, {});
       const url = `${origin}/nested/assets/${encodeURIComponent(filename)}?version=1`;
       const response = yield* requestAsset(url);
@@ -124,6 +124,7 @@ describe("native filesystem and cancellation", () => {
         client: { ...options.client, root: path.join(root, "missing-client") },
         public: { root: path.join(root, "missing-public") },
       };
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       const { opened, origin } = yield* startAssetServer(mounts, {});
       const client = yield* requestAsset(`${origin}/assets/missing.txt`);
       expect([client.status, yield* client.text]).toStrictEqual([notFound, ""]);
@@ -167,18 +168,22 @@ describe("native application capabilities in asset hosting", () => {
           : Effect.succeed(HttpServerResponse.text(value)),
       );
       const handler = yield* withAssets(application, options).pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
         Effect.provide(NodeHttpServer.layerHttpServices),
       );
       const request = HttpServerRequest.fromWeb(new Request("http://localhost/missing"));
       const requestHandler = handler.pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
         Effect.provideService(HttpServerRequest.HttpServerRequest, request),
       );
       const response = yield* requestHandler.pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
         Effect.provideService(External, "request-service"),
       );
       const web = HttpServerResponse.toWeb(response);
       expect(yield* Effect.promise(async () => web.text())).toBe("request-service");
       const failure = yield* requestHandler.pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
         Effect.provideService(External, "fail"),
         Effect.result,
       );

@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, it } from "@effect/vitest";
+import { afterEach, describe, expect, it, vi } from "@effect/vitest";
 import { Effect } from "effect";
-import { vi } from "vitest";
 
 import { NavigationApi } from "./navigation-api.ts";
 
@@ -29,6 +28,7 @@ describe("browser navigation", () => {
       api.replaceDocument("/catalog/secondary");
       expect(location.reload).toHaveBeenCalledOnce();
       expect(location.replace).toHaveBeenCalledWith("/catalog/secondary");
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NavigationApi.layer));
   });
 
@@ -45,6 +45,7 @@ describe("browser navigation", () => {
       unsubscribe();
       navigation.dispatchEvent(new Event("navigate"));
       expect(listener).toHaveBeenCalledOnce();
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NavigationApi.layer));
   });
 });

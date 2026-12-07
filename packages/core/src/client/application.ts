@@ -72,4 +72,5 @@ export const browserMain = Effect.scoped(
       ReactDOMHydrationError: () => renderBrowserFailure,
     }),
   ),
+  // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
 ).pipe(Effect.provide(BrowserLayer));

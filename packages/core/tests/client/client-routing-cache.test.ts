@@ -1,9 +1,8 @@
 // oxlint-disable-next-line import/no-unassigned-import -- Vitest registers the browser decoder fixture before loading the navigation runtime.
 import "./client-routing-rsc.fixture.ts";
 
-import { expect, it } from "@effect/vitest";
+import { expect, it, vi } from "@effect/vitest";
 import { Array, Deferred, Effect, Exit, MutableRef, Option } from "effect";
-import { vi } from "vitest";
 
 import {
   dayTwoUrl,

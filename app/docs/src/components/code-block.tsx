@@ -61,9 +61,13 @@ const tokenStyle = (token: TokenStyles, foreground: CSSProperties["color"]): CSS
   const flags = token.fontStyle ?? noFontStyle;
   return {
     color: token.color ?? foreground,
+    // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
     ...(Predicate.isNullish(token.bgColor) ? {} : { backgroundColor: token.bgColor }),
+    // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
     ...(hasFontStyle(flags, italicFontStyle) ? { fontStyle: "italic" } : {}),
+    // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
     ...(hasFontStyle(flags, boldFontStyle) ? { fontWeight: "bold" } : {}),
+    // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
     ...(hasFontStyle(flags, underlineFontStyle) ? { textDecoration: "underline" } : {}),
   };
 };

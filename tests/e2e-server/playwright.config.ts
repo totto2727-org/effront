@@ -29,7 +29,6 @@ const hosts = [
   },
 ];
 
-// oxlint-disable-next-line import/no-default-export -- Playwright reads this configuration from the default export.
 export default defineConfig({
   fullyParallel: false,
   projects: hosts.map(({ name, port }) => ({ name, use: { baseURL: `http://127.0.0.1:${port}` } })),

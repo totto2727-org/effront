@@ -57,9 +57,12 @@ export const clientFor = Effect.fnUntraced(function* (
   stream: ReadableStream<Uint8Array> = new ReadableStream<Uint8Array>(),
 ) {
   const initial = InitialFlightStream.layerTest({ stream });
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   const layer = FlightClient.layer.pipe(Layer.provide(initial));
   return yield* FlightClient.pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provide(layer),
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideService(HttpClient.HttpClient, http),
   );
 });

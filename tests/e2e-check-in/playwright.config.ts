@@ -1,6 +1,5 @@
 import { defineConfig } from "@playwright/test";
 
-// oxlint-disable-next-line import/no-default-export -- Playwright reads this configuration from the default export.
 export default defineConfig({
   fullyParallel: false,
   testDir: ".",

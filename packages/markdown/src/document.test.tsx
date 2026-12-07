@@ -1,7 +1,6 @@
 import { renderToReadableStream } from "react-dom/server.edge";
-import { live } from "@effect/vitest";
+import { describe, expect, live } from "@effect/vitest";
 import { Effect, Option } from "effect";
-import { describe, expect } from "vite-plus/test";
 
 import { createMarkdownCollection } from "./collection.ts";
 import { MarkdownDocument } from "./document.tsx";
@@ -12,6 +11,7 @@ import { parseMarkdown } from "./parse.ts";
 const render = (
   content: string,
   className = "",
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   components: NonNullable<MarkdownDocumentProps["components"]> = {},
 ): Effect.Effect<string, MarkdownError | MarkdownParseError> =>
   Effect.gen(function* () {

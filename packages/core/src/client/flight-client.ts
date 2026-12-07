@@ -33,6 +33,7 @@ const requestFlight = Effect.fnUntraced(function* (
   const webRequest = toHttpRequest(request);
   const startTime = flightDecodeStart();
   const response = yield* client.execute(webRequest).pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     Scope.provide(scope),
     Effect.mapError((cause) => new FlightLoadError({ cause, reason: "RequestFailed" })),
   );
@@ -54,6 +55,7 @@ const makeFlightClient = Effect.gen(function* () {
   const client = httpClient.pipe(HttpClient.withScope);
   const initialFlight = yield* InitialFlightStream;
   const loadInitial = loadInitialFlight.pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     Effect.provideService(InitialFlightStream, initialFlight),
   );
 

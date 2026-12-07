@@ -1,6 +1,5 @@
-import { live } from "@effect/vitest";
+import { describe, expect, live } from "@effect/vitest";
 import { Effect } from "effect";
-import { describe, expect } from "vitest";
 
 import { fileBody, immutableCache, requestAsset, standardAssetServer } from "./assets.fixture.ts";
 

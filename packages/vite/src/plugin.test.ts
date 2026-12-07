@@ -1,10 +1,11 @@
+import { assert, describe, expect, test } from "@effect/vitest";
 // oxlint-disable-next-line rules/no-node-imports -- Vite's entry paths are resolved on the current build host.
 import path from "node:path";
 // oxlint-disable-next-line rules/no-node-imports -- The Vite fixture path is relative to this test module.
 import { fileURLToPath } from "node:url";
 import { resolveConfig } from "vite";
 import type { Plugin } from "vite";
-import { assert, describe, expect, test } from "vitest";
+
 import { effront } from "./plugin.ts";
 
 const root = fileURLToPath(new URL("../../../examples/basic/", import.meta.url));

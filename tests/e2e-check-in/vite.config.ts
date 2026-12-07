@@ -7,7 +7,6 @@ import { defineConfig } from "vite-plus";
 import application from "../../examples/check-in/vite.config";
 
 // Auth-free local Worker host. The public example remains owned by Alchemy CLI.
-// oxlint-disable-next-line import/no-default-export -- Vite reads the host configuration through its default export.
 export default defineConfig({
   ...application,
   plugins: [

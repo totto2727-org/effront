@@ -10,6 +10,7 @@ type RoutingFields = Parameters<typeof isRoutedNavigation>[0];
 // oxlint-disable-next-line unicorn/no-null -- A native navigation event uses null for absent form and download fields.
 const absent = null;
 
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 const makeEvent = (overrides: Partial<RoutingFields> = {}): RoutingFields => ({
   canIntercept: true,
   downloadRequest: absent,

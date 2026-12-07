@@ -41,6 +41,7 @@ const resolveNode = (entry: MarkdownEntry, node: Node): Effect.Effect<void, Mark
  */
 export const parseMarkdown = (
   entry: MarkdownEntry,
+  // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
   options: ParserOptions = {},
 ): Effect.Effect<MarkdownDocument, MarkdownError | MarkdownParseError> =>
   Effect.gen(function* () {

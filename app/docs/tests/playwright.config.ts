@@ -2,7 +2,6 @@ import { defineConfig, devices } from "@playwright/test";
 
 const docsDirectory = `${import.meta.dirname}/..`;
 
-// oxlint-disable-next-line import/no-default-export -- Playwright reads this configuration from the default export.
 export default defineConfig({
   forbidOnly: true,
   outputDir: "../tmp/browser-results",

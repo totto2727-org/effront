@@ -8,6 +8,7 @@ import { command } from "./cli.ts";
 
 command.pipe(
   Command.run({ version: packageJson.version }),
+  // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
   Effect.provide(NodeServices.layer),
   // oxlint-disable-next-line rules/no-effect-runtime-run -- This CLI entrypoint owns the process and runs its command once.
   NodeRuntime.runMain(),

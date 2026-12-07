@@ -15,6 +15,7 @@ export const htmlResponse = (): HttpServerResponse.HttpServerResponse =>
     headers: { "cache-control": "private, no-store" },
   });
 
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 export const pageRequest = (headers: Record<string, string> = {}, method = "GET"): Request =>
   new Request("https://docs.example/guide", {
     headers: { accept: "text/html", ...headers },
@@ -28,6 +29,7 @@ export const runCached = <E>(
   const serverRequest = HttpServerRequest.fromWeb(request);
   return app.pipe(
     responseCache,
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideService(HttpServerRequest.HttpServerRequest, serverRequest),
   );
 };

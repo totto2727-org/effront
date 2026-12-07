@@ -171,6 +171,7 @@ export const createMarkdownCollection = (
         message: "basePath must be an absolute pathname without query, fragment, or traversal",
       });
     }
+    // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
     const assets = yield* indexAssets(options.assets ?? {});
     const entriesByPathname = new Map<string, MarkdownEntry>();
     const entriesBySource = new Map<string, MarkdownEntry>();
@@ -209,4 +210,5 @@ export const createMarkdownCollection = (
       resolveImage: (entry, source) => resolve(entry, source, true),
       resolveLink: (entry, href) => resolve(entry, href, false),
     } satisfies MarkdownCollection;
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
   }).pipe(Effect.provide(NodePath.layerPosix));

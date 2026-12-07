@@ -1,11 +1,11 @@
 // oxlint-disable-next-line rules/no-node-imports -- The scoped Node server must receive Vite's real middleware as its native request handler.
 import { createServer as createHttpServer } from "node:http";
 import { NodeHttpServer, NodeServices } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { assert, describe, expect, live } from "@effect/vitest";
 import { effront } from "@effront/vite";
 import { Data, Effect, Path, Predicate, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpServer } from "effect/http";
-import { assert, describe, expect } from "vitest";
+
 import type { DevEnvironment, ViteDevServer } from "vite";
 
 import { exampleRoot, fixtureDirectory, quietServer, startVite } from "./vite-fixture.ts";
@@ -37,6 +37,7 @@ const serveViteMaps = Effect.gen(function* () {
   });
   const origin = HttpServer.formatAddress(http.address);
   return { origin, server };
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }).pipe(Effect.provide(NodeServices.layer));
 
 interface MapCase {
@@ -76,6 +77,7 @@ describe("development source maps for RSC and client graphs", () => {
     Effect.gen(function* () {
       const vite = yield* serveViteMaps;
       const endpoint = yield* sourceMapUrl(vite, fixture);
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       const response = yield* HttpClient.get(endpoint).pipe(Effect.provide(FetchHttpClient.layer));
       expect(response.status).toBe(200);
       expect(response.headers["content-type"]).toContain("application/json");

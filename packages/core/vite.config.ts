@@ -1,6 +1,5 @@
 import { defineConfig } from "vite-plus";
 
-// oxlint-disable-next-line import/no-default-export -- Vite+ loads this configuration through its default export.
 export default defineConfig({
   pack: {
     copy: ["src/*.d.ts"],

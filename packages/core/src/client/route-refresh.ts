@@ -161,7 +161,9 @@ const refreshRoute = Effect.fnUntraced(function* (
         destination: { id: current?.id ?? "", url: destination.href },
         navigationType: "replace",
       });
+      // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
       const resource = yield* restore(load.pipe(Scope.provide(responseScope)));
+      // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
       const release = resource.release.pipe(Scope.use(responseScope));
       const route = yield* resolveRefresh(services.navigation, { destination, release, resource });
       if (Option.isNone(route)) {

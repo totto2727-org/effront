@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { PageViewTransitionBoundary } from "./page-view-transition.tsx";
 
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 const defaults = {};
 // oxlint-disable-next-line unicorn/no-null -- React represents the empty page under this boundary as null.
 const emptyPage = null;

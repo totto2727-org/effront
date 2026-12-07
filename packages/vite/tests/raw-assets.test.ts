@@ -1,10 +1,9 @@
-import { live } from "@effect/vitest";
+import { assert, describe, expect, live, vi } from "@effect/vitest";
 import { NodeServices } from "@effect/platform-node";
 import { effront } from "@effront/vite";
 import { Effect, FileSystem, Path } from "effect";
 import type { Scope } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
-import { assert, describe, expect, vi } from "vitest";
 
 import { exampleRoot, fixtureDirectory, startVite } from "./vite-fixture.ts";
 
@@ -65,6 +64,7 @@ const serve = Effect.fnUntraced(function* (files: Readonly<Record<string, string
     remove,
     url: (name: string) => `/@fs${file(name)}`,
   };
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }, Effect.provide(NodeServices.layer));
 
 type Fixture = Effect.Success<ReturnType<typeof serve>>;
@@ -111,6 +111,7 @@ const readAsset = Effect.fnUntraced(function* (fixture: Fixture, file: string) {
   const [origin] = fixture.server.resolvedUrls?.local ?? [];
   assert.isDefined(origin);
   const target = new URL(fixture.url(file), origin);
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   const response = yield* HttpClient.get(target).pipe(Effect.provide(FetchHttpClient.layer));
   return { status: response.status, text: yield* response.text };
 });

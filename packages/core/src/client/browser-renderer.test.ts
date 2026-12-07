@@ -1,6 +1,5 @@
-import { expect, it } from "@effect/vitest";
+import { expect, it, vi } from "@effect/vitest";
 import { Effect, Function } from "effect";
-import { vi } from "vitest";
 
 import { BrowserRenderer } from "./browser-renderer.ts";
 import {

@@ -38,6 +38,7 @@ const unchangedSourceMap = null;
  * @param {EffrontTailwindOptions} options - An optional stylesheet relative to the Vite root.
  * @returns {PluginOption[]} The Effront plugin followed by the Tailwind Vite plugins.
  */
+// oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
 export const effrontTailwind = (options: EffrontTailwindOptions = {}): PluginOption[] => {
   if (options.stylesheet?.length === emptyPathLength) {
     // oxlint-disable-next-line rules/require-tagged-error -- Invalid plugin options use a native TypeError before Vite resolves its configuration.

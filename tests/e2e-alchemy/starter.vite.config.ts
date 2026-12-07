@@ -6,7 +6,6 @@ import { defineConfig } from "vite-plus";
 // oxlint-disable-next-line import/no-relative-parent-imports -- This host builds the actual example and uses its declared Vite plugins.
 import application from "../../examples/alchemy-cloudflare/vite.config";
 
-// oxlint-disable-next-line import/no-default-export -- Vite reads the host configuration through its default export.
 export default defineConfig({
   ...application,
   plugins: [

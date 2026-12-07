@@ -1,9 +1,8 @@
 // oxlint-disable-next-line import/no-unassigned-import -- Vitest registers the browser decoder fixture before loading the navigation runtime.
 import "./client-routing-rsc.fixture.ts";
 
-import { expect, it } from "@effect/vitest";
+import { expect, it, vi } from "@effect/vitest";
 import { Array, Effect, Exit, Predicate, Scope } from "effect";
-import { vi } from "vitest";
 
 import {
   invokeNavigationHandler,
@@ -33,6 +32,7 @@ const nextUrl = "https://effront.test/schedule/day-two";
 
 const intercept = (
   navigation: TestNavigationApi,
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   overrides: TestNavigateEventOverrides = {},
 ): NavigationInterceptOptions | null => {
   const pending = makeNavigationEvent(overrides);
@@ -76,6 +76,7 @@ const observeFailedFlight = Effect.fnUntraced(function* (overrides: TestNavigate
 
 it.effect("reloads after a non-cancelable traversal fails to load Flight", () =>
   Effect.gen(function* () {
+    // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
     const reloadDocument = yield* observeFailedFlight({});
     expect(reloadDocument).toHaveBeenCalledOnce();
   }).pipe(Effect.scoped),
@@ -169,6 +170,7 @@ it.effect("removes the listener when its Effect scope closes", () =>
     yield* browser;
     const navigation = new TestNavigationApi();
     const scope = yield* Scope.make();
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     yield* listen(navigation).pipe(Scope.provide(scope));
     expect(navigation.isListening).toBe(true);
     yield* Scope.close(scope, Exit.void);

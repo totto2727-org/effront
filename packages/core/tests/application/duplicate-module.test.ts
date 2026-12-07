@@ -1,6 +1,5 @@
-import { expect, it } from "@effect/vitest";
+import { expect, it, vi } from "@effect/vitest";
 import { Effect, Predicate, Schema } from "effect";
-import { vi } from "vitest";
 
 import { getApplicationState } from "#core/application/definition.tsx";
 import { getEFFRONTIdentity } from "#core/application/effront-identity.ts";

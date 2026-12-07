@@ -53,6 +53,7 @@ type RequestPath = Readonly<{
 export const renderApplicationRoute = <Services,>(
   routes: Readonly<CompiledDestination<Services>[]>,
   pattern: AbsolutePath,
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   { params = {}, pathname = pattern }: RequestPath = {},
 ): RouteTreeModel =>
   renderRouteTree({

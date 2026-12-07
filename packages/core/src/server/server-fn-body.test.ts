@@ -1,6 +1,5 @@
-import { live } from "@effect/vitest";
+import { expect, live } from "@effect/vitest";
 import { Deferred, Effect, Fiber, Predicate, Result } from "effect";
-import { expect } from "vitest";
 
 import { readServerFnBody } from "./server-fn-body.ts";
 import { badRequest } from "./server-fn-request-error.ts";

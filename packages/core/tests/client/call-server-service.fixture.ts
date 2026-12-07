@@ -21,6 +21,7 @@ export const listen = Effect.fnUntraced(function* (
   const acknowledge = Deferred.succeed(installed, true);
   const callServerLayer = Layer.effectDiscard(
     installCallServer.pipe(Effect.andThen(acknowledge)),
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   ).pipe(Layer.provideMerge(dependencies));
   const running = yield* Layer.launch(callServerLayer).pipe(Effect.forkScoped);
   yield* Effect.raceFirst(Deferred.await(installed), Fiber.join(running));
@@ -77,6 +78,7 @@ const idleCallServer = Layer.mergeAll(
   rendererFor(),
   navigationFor(),
   routeLoaderFor(),
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   RouteRefresher.layerTest({}),
 );
 
@@ -91,5 +93,6 @@ export const withoutNetwork: Layer.Layer<HttpClient.HttpClient> = Layer.succeed(
 );
 
 export const listenIdle = Effect.fnUntraced(function* (flight: Layer.Layer<MissingIdleService>) {
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   yield* listen(Layer.merge(idleCallServer, flight)).pipe(Effect.provide(withoutNetwork));
 });

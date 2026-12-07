@@ -1,7 +1,8 @@
+// oxlint-disable-next-line rules/require-effect-vitest -- Vitest static hoisting requires importing vi directly from vitest.
+import { vi } from "vitest";
 import type * as ReactBrowser from "@vitejs/plugin-rsc/browser";
 import type { CallServerCallback } from "@vitejs/plugin-rsc/browser";
 import { Array, Option } from "effect";
-import { vi } from "vitest";
 
 const reactClient = vi.hoisted(() => {
   const serverFunctions: CallServerCallback[] = [];
@@ -21,6 +22,7 @@ vi.mock(import("react"), async (importOriginal) => {
 
 vi.mock("@vitejs/plugin-rsc/browser", () => ({
   createTemporaryReferenceSet: vi.fn<(typeof ReactBrowser)["createTemporaryReferenceSet"]>(
+    // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
     () => ({}),
   ),
   // oxlint-disable-next-line typescript/promise-function-async -- Mirror the explicit promise returned by the fixture when argument encoding finishes.

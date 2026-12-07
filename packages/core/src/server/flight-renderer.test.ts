@@ -90,6 +90,7 @@ it.effect("interrupts application work when its Flight render is released", () =
       const completed = yield* expectRelease(probe, flight.release);
       expect(completed).toBe("interrupted");
       expect(signal.aborted).toBe(true);
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(FlightRenderer.layer)),
   ),
 );

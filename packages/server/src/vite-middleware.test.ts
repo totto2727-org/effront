@@ -4,12 +4,11 @@ import { createServer as createHttpServer } from "node:http";
 import type { Server } from "node:http";
 
 import { NodeServices } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { afterEach, describe, expect, live, vi } from "@effect/vitest";
 import { effront } from "@effront/vite";
 import { Data, Effect, Path, Predicate, Schedule } from "effect";
 import { createServer, isRunnableDevEnvironment } from "vite";
 import type { Plugin, RunnableDevEnvironment, ViteDevServer } from "vite";
-import { afterEach, describe, expect, vi } from "vitest";
 
 import { effrontServer } from "./vite.ts";
 
@@ -55,6 +54,7 @@ const fixtureRoot = Effect.gen(function* () {
   const path = yield* Path.Path;
   const location = new URL("../../../tests/e2e-server/fixtures/node/", import.meta.url);
   return yield* path.fromFileUrl(location);
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }).pipe(Effect.provide(NodeServices.layer));
 
 const setupServer = Effect.fnUntraced(function* (middlewareMode: boolean) {

@@ -1,5 +1,5 @@
+import { describe, expect, test } from "@effect/vitest";
 import { Array, Predicate, String } from "effect";
-import { describe, expect, test } from "vite-plus/test";
 
 import { articleCatalog } from "./catalog.ts";
 import { englishArticleCatalog } from "./en/catalog.ts";
@@ -56,6 +56,7 @@ describe("documentation files and published entries", () => {
 const isBlank = (value: string): boolean => String.isEmpty(String.trim(value));
 const metadata = (item: ReturnType<typeof localizedNavigation>[number]): typeof item => {
   const { group, section, slug, title } = getPage(item.slug);
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   return { ...(Predicate.isNotNullish(group) ? { group } : {}), section, slug, title };
 };
 const missingMetadata = ({ slug }: ReturnType<typeof localizedNavigation>[number]): boolean => {

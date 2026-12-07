@@ -14,11 +14,12 @@ const cacheDirectory = explicitLoader
 const explicitEntry = fileURLToPath(new URL("entry.explicit-loader.ts", import.meta.url));
 const applicationOptions = explicitLoader
   ? { application: "./src/unused-configured-application.tsx" }
-  : {};
+  : // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
+    {};
+// oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
 const workerOptions = explicitLoader ? { worker: explicitEntry } : {};
 
 // The local test host needs no authenticated Alchemy CLI profile.
-// oxlint-disable-next-line import/no-default-export -- Vite loads its configuration through the default export.
 export default defineConfig({
   cacheDir: fileURLToPath(new URL(cacheDirectory, import.meta.url)),
   plugins: [

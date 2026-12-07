@@ -17,6 +17,7 @@ const Worker = Cloudflare.Worker(
     // One store per Worker instance, supplied to every request through the application host.
     const store = makeCheckInStore();
     const fetch = yield* makeApplicationHttpEffect<typeof application>().pipe(
+      // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
       Effect.provideService(CheckInStore, store),
     );
     return { fetch: fetch.pipe(Effect.orDie) };

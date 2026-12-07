@@ -1,10 +1,9 @@
 import { MarkdownDocument } from "@comark/react/components/MarkdownDocument";
-import { live } from "@effect/vitest";
+import { assert, describe, expect, live } from "@effect/vitest";
 import type { MarkdownDocument as Document, ParserOptions } from "comark";
 import { Data, Effect, Option } from "effect";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
 import { renderToReadableStream } from "react-dom/server.edge";
-import { assert, describe, expect } from "vite-plus/test";
 
 import { createMarkdownCollection } from "./collection.ts";
 import type { MarkdownEntry } from "./collection.ts";
@@ -91,6 +90,7 @@ describe("markdown parser extensions", () => {
           },
         ],
       });
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       expect(document.nodes[0]).toStrictEqual(["h1", {}, "Heading"]);
       expect(document.nodes.at(-1)).toStrictEqual(["a", { href: "/manual/guide" }, "Guide"]);
     }),

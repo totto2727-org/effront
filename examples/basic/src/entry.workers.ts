@@ -16,9 +16,11 @@ class App extends Cloudflare.Worker<App>()(
   Effect.gen(function* () {
     const cache = yield* Cloudflare.KV.ReadWriteNamespace(Cache);
     const fetch = yield* makeApplicationHttpEffect<typeof application>().pipe(
+      // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
       Effect.provideService(CacheClient, cache),
     );
     return { fetch: fetch.pipe(Effect.orDie) };
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
   }).pipe(Effect.provide(Cloudflare.KV.ReadWriteNamespaceBinding)),
 ) {}
 

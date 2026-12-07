@@ -1,5 +1,5 @@
+import { describe, expect, test } from "@effect/vitest";
 import { Array, Predicate } from "effect";
-import { describe, expect, test } from "vite-plus/test";
 
 import { documentPath, localizedPath } from "./locale.ts";
 import {

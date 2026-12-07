@@ -6,7 +6,6 @@ import { defineConfig } from "vite-plus";
 import application from "#docs-vite-config";
 
 // Build the site and its plugins through a local Worker host independent of Alchemy deployment.
-// oxlint-disable-next-line import/no-default-export -- Vite reads the host configuration through its default export.
 export default defineConfig({
   ...application,
   plugins: [

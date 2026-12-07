@@ -1,8 +1,8 @@
+import { describe, expect, test } from "@effect/vitest";
 // oxlint-disable-next-line rules/no-node-imports -- Resolve actual repository-relative links and verify the retired package file is absent.
 import { access, readFile } from "node:fs/promises";
 
 import { Array } from "effect";
-import { describe, expect, test } from "vite-plus/test";
 
 import { localizedPages } from "./pages.ts";
 

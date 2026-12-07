@@ -1,5 +1,5 @@
+import { describe, expect, test } from "@effect/vitest";
 import { Array } from "effect";
-import { describe, expect, test } from "vite-plus/test";
 
 import navigationJa from "./articles/advanced/client-navigation.md?raw";
 import navigationEn from "./en/articles/advanced/client-navigation.md?raw";

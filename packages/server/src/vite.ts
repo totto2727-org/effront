@@ -74,7 +74,9 @@ const attachMiddleware = Effect.fnUntraced(function* (load: LoadRsc, scope: Scop
   // Vite compression expects a string reason for the three-argument writeHead call.
   const served = HttpEffect.withPreResponseHandler(application, responseReason);
   const native = NodeHttpServer.makeHandler(served, { scope });
+  // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
   const handler = yield* native.pipe(Effect.provideContext(context));
+  // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
   const shutdown: { pending?: Promise<void> } = {};
   const closeEffect = Scope.close(scope, Exit.void);
   // oxlint-disable-next-line typescript/promise-function-async -- Repeated host shutdown callbacks share the same completion promise.
@@ -135,7 +137,7 @@ const hostConfig = (rsc: string, server: string, environment: ConfigEnv): UserCo
       build: {
         // oxlint-disable-next-line typescript/no-deprecated -- The package supports Vite peers that expose only rollupOptions.
         rollupOptions: {
-          input: { index: rsc, ...(environment.command === "build" ? { server } : {}) },
+          input: { index: rsc, ...(environment.command === "build" ? { server } : undefined) },
           output: { entryFileNames: "[name].js" },
         },
       },
@@ -206,6 +208,7 @@ const previewMiddleware = Effect.fnUntraced(function* (config: ResolvedConfig) {
   const entry = yield* path.toFileUrl(outDir);
   // oxlint-disable-next-line eslint/no-inline-comments -- Vite must see the directive inside the import of the built RSC entry.
   return yield* makeMiddleware(async () => import(/* @vite-ignore */ entry.href));
+  // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
 }, Effect.provide(NodeServices.layer));
 
 /**
@@ -213,6 +216,7 @@ const previewMiddleware = Effect.fnUntraced(function* (config: ResolvedConfig) {
  * @param {EffrontServerOptions} options RSC handler and production entry paths.
  * @returns {Plugin} The Vite plugin to register after effront().
  */
+// oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
 export const effrontServer = (options: EffrontServerOptions = {}): Plugin => {
   const rsc = options.rsc ?? "./src/entry.rsc.ts";
   const serverEntry = options.server ?? "./src/entry.server.ts";

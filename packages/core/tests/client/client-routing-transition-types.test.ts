@@ -2,8 +2,9 @@
 import "./client-routing-rsc.fixture.ts";
 
 import { expect, it } from "@effect/vitest";
-import { Array, Effect, Option } from "effect";
+// oxlint-disable-next-line rules/require-effect-vitest -- Vitest static hoisting requires importing vi directly from vitest.
 import { vi } from "vitest";
+import { Array, Effect, Option } from "effect";
 
 import {
   invokeNavigationHandler,

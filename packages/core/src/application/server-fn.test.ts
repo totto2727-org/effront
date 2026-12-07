@@ -42,6 +42,7 @@ it.effect("validates input and runs the handler with request services", () =>
     const result = yield* invocationEffect(invocation, getEFFRONTIdentity(EFFRONT));
 
     expect(result).toBe("Hello, Nikhil");
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   }).pipe(Effect.provideService(Greeting, { prefix: "Hello" })),
 );
 
@@ -80,6 +81,7 @@ it.effect("decodes previous state and FormData with request services", () =>
     const invocation: Promise<string> = greet("2", form);
     const result = yield* invocationEffect(invocation, getEFFRONTIdentity(EFFRONT));
     expect(result).toBe("Hello, Nikhil: 3");
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   }).pipe(Effect.provideService(Greeting, { prefix: "Hello" })),
 );
 

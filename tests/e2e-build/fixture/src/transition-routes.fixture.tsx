@@ -18,6 +18,7 @@ const descriptions = {
 
 const effects = {
   custom: { viewTransition: { default: "demo-slide" } },
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   default: {},
   disabled: { viewTransition: false },
   typed: { viewTransition: { default: { default: "demo-slide", "demo-navigation": "demo-lift" } } },

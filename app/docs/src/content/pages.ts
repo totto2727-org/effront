@@ -31,6 +31,7 @@ type NavigationItem = Pick<DocPage, "group" | "section" | "slug" | "title">;
 
 const pageNavigation = (items: Readonly<RenderableDocPage[]>): NavigationItem[] =>
   Array.map(items, ({ group, section, slug, title }) => ({
+    // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
     ...(Predicate.isString(group) && !String.isEmpty(group) ? { group } : {}),
     section,
     slug,

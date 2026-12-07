@@ -8,7 +8,6 @@ import application from "../../examples/basic/vite.config";
 import * as Text from "@alchemy.run/cloudflare-runtime/core/bindings/Text";
 
 // Test-only local host. Applications rely on Alchemy CLI to construct and inject their host.
-// oxlint-disable-next-line import/no-default-export -- Vite reads the host configuration through its default export.
 export default defineConfig({
   ...application,
   plugins: [

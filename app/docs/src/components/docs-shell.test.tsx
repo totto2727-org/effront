@@ -1,5 +1,5 @@
+import { describe, expect, test } from "@effect/vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, test } from "vite-plus/test";
 
 import { localizedPath } from "#docs/content/locale.ts";
 import type { DocLocale } from "#docs/content/locale.ts";
@@ -33,6 +33,7 @@ const noHeadings: DocsShellProps["headings"] = [];
 
 const render = (
   current: DocsShellProps["current"],
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   options: Partial<Omit<DocsShellProps, "current" | "children">> = {},
 ): string =>
   renderToStaticMarkup(

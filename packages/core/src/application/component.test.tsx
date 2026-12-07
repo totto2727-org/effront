@@ -15,6 +15,7 @@ describe("eFFRONT.Component.make", () => {
     const EFFRONT = Application.effront();
     const Component = EFFRONT.Component.make({ render: () => Effect.succeed(emptyNode) });
 
+    // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
     expect((): unknown => Component({})).toThrow(
       expect.objectContaining({
         message: "EFFRONT Component rendered outside its application request runtime.",
@@ -42,6 +43,7 @@ it.effect("runs props and services through the request runtime", () =>
     );
 
     expect(rendered).toStrictEqual(<p>Hello, Nikhil</p>);
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   }).pipe(Effect.provideService(Greeting, { prefix: "Hello" })),
 );
 
@@ -55,6 +57,7 @@ it.effect("rejects rendering outside its authored middleware scope", () =>
     const { renderRuntime } = getEFFRONTIdentity(EFFRONT);
 
     const outsideScope = (): unknown =>
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       renderRuntime.bind(runtime, [], (): unknown => Component({}));
     expect(outsideScope).toThrow(
       expect.objectContaining({
@@ -64,6 +67,7 @@ it.effect("rejects rendering outside its authored middleware scope", () =>
       }),
     );
     const rendered = yield* Effect.promise(async () =>
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       renderRuntime.bind(runtime, [RequireScope], async () => Component({})),
     );
     expect(rendered).toBe("scoped");
@@ -91,6 +95,7 @@ it.effect("invokes the authored renderer from inside Effect execution", () =>
     });
 
     const rendered = yield* Effect.promise(async () =>
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       getEFFRONTIdentity(EFFRONT).renderRuntime.bind(runtime, [], async () => Component({})),
     );
 
@@ -105,6 +110,7 @@ it.effect("interrupts component work when its request scope closes", () =>
     const EFFRONT = Application.effront();
     const Component = EFFRONT.Component.make({ render });
     const { renderRuntime } = getEFFRONTIdentity(EFFRONT);
+    // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
     const execution = renderRuntime.bind(runtime, [], async () => Component({}));
     const observed = yield* closeDuring(execution);
     expect(observed).toStrictEqual({ result: "interrupted", wasInterrupted: true });

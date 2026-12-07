@@ -1,6 +1,6 @@
-import { live } from "@effect/vitest";
+import { describe, expect, expectTypeOf, live, test } from "@effect/vitest";
 import { Effect, Exit, Layer, Result } from "effect";
-import { describe, expect, expectTypeOf, test } from "vitest";
+
 import {
   createWorkersContextAccessors,
   getWorkersEnv,
@@ -45,7 +45,9 @@ describe("workers request context lifetime", () => {
         counter.getWorkersEnv(),
         accessors.getWorkersRequestContext(),
         getWorkersRequestContext(),
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       ]).pipe(Effect.provide(layer));
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       const genericEnv: unknown = yield* getWorkersEnv().pipe(Effect.provide(layer));
       expect(
         [typedEnv, countedEnv, genericEnv].every((environment) => environment === context.env),
@@ -64,6 +66,7 @@ describe("workers request context lifetime", () => {
       }));
       const results = yield* Effect.forEach(
         contexts,
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
         (context) => read.pipe(Effect.provideService(WorkersRequestContext, context)),
         { concurrency: "unbounded" },
       );

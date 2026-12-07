@@ -1,8 +1,7 @@
-import { describe, expect, it, test } from "@effect/vitest";
+import { describe, expect, it, test, vi } from "@effect/vitest";
 import { Deferred, Effect, Fiber, Stream } from "effect";
 import type { Atom } from "effect/reactivity";
 import { AsyncResult, AtomRegistry } from "effect/reactivity";
-import { vi } from "vitest";
 
 import { ServerFnDefect, ServerFnTransportError } from "#core/rsc/server-fn-error.ts";
 import { expectStreamQuery, proxy } from "./query-probe.fixture.ts";

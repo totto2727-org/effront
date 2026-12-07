@@ -6,7 +6,6 @@ import { createLintConfig } from "./lint.config.ts";
 
 const ignorePatterns = await generateIgnorePatterns(new URL(".", import.meta.url));
 
-// oxlint-disable-next-line import/no-default-export -- Vite loads its configuration from a default export.
 export default defineConfig({
   fmt: { ignorePatterns },
   lint: createLintConfig(ignorePatterns),

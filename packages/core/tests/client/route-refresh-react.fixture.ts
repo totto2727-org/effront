@@ -1,6 +1,7 @@
+// oxlint-disable-next-line rules/require-effect-vitest -- Vitest static hoisting requires importing vi directly from vitest.
+import { vi } from "vitest";
 import type { createFromReadableStream } from "@vitejs/plugin-rsc/browser";
 import type { TransitionFunction } from "react";
-import { vi } from "vitest";
 
 vi.mock("@vitejs/plugin-rsc/browser", () => ({
   createFromReadableStream: vi.fn<typeof createFromReadableStream>(),

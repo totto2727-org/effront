@@ -1,10 +1,9 @@
-import { live } from "@effect/vitest";
+import { describe, expect, expectTypeOf, live, test } from "@effect/vitest";
 import type { ApplicationDefinition } from "@effront/core";
 import type { RuntimeContext } from "alchemy/RuntimeContext";
 import { Context, Data, Effect } from "effect";
 import type { Scope } from "effect";
 import type { HttpRouter, HttpServerRequest } from "effect/http";
-import { describe, expect, expectTypeOf, test } from "vite-plus/test";
 
 import * as configuredDeployment from "./application.ts";
 import { makeApplicationHttpEffect as makeConfiguredApplicationHttpEffect } from "./application-runtime.ts";
@@ -71,6 +70,7 @@ describe("published deployment and react-server type contracts", () => {
       >;
       const construction = makeConfiguredApplicationHttpEffect<Definition>();
       expectTypeOf<Effect.Services<typeof construction>>().toEqualTypeOf<Capability>();
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       const handler = yield* construction.pipe(Effect.provideService(Capability, "constructed"));
       expectTypeOf<Effect.Services<typeof handler>>().toEqualTypeOf<RuntimeRequirements>();
       type ActualFailures = Extract<

@@ -24,6 +24,7 @@ import {
 import type { RouteRequest } from "./flight-client.fixture.ts";
 import { flightRequests, flightResources } from "./flight-client-model.ts";
 
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 const mutation = (temporaryReferences: Readonly<Record<string, never>> = {}): RouteRequest =>
   flightRequests.ServerFunction({
     body: encodedArguments,
@@ -101,6 +102,7 @@ it.effect("rejects a route payload in a query result", () =>
       body: encodedArguments,
       destination: new URL("https://effront.test/_effront/query"),
       id: "query-id",
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       temporaryReferences: {},
     });
     const error = yield* client.loadQuery(query).pipe(Effect.flip);
@@ -122,6 +124,7 @@ it.effect("rejects a non-Flight Server Function response", () =>
 it.effect("decodes a Server Function response with its temporary references", () =>
   Effect.gen(function* () {
     yield* resetDecode;
+    // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
     const temporaryReferences = {};
     const { http, observed } = yield* observeTransport(() => flightResponse());
     const response = yield* load(http, mutation(temporaryReferences));

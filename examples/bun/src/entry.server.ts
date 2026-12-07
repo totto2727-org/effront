@@ -9,8 +9,8 @@ import { handler } from "./entry.rsc.ts";
 const { PORT: port = "", HOST: hostname = "" } = process.env;
 
 const server = serve(handler, {
-  ...(String.isNonEmpty(port) ? { port: Number(port) } : {}),
-  ...(String.isNonEmpty(hostname) ? { hostname } : {}),
+  ...(String.isNonEmpty(port) ? { port: Number(port) } : undefined),
+  ...(String.isNonEmpty(hostname) ? { hostname } : undefined),
   assets: {
     client: {
       cacheControl: "public, max-age=31536000, immutable",

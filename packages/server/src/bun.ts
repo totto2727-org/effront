@@ -51,5 +51,6 @@ export const serve = <E, R>(
     maxRequestBodySize,
     port: options.port ?? defaultPort,
   });
+  // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
   return Layer.unwrap(serveApplication).pipe(Layer.provide(host));
 };

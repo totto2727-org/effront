@@ -1,8 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { describe, expect, live, vi } from "@effect/vitest";
 import { Console, Effect, FileSystem, Path, Predicate, Result, Schema } from "effect";
 import { Command } from "effect/cli";
-import { describe, expect, vi } from "vitest";
 
 import { command } from "./cli.ts";
 import { createProject, platforms, projectName } from "./init.ts";
@@ -39,6 +38,7 @@ const runCli = Effect.fnUntraced(function* (args: string[]) {
       method === "log" ? log : Reflect.get(target, method, receiver),
   });
   const run = Command.runWith(command, { version });
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   yield* run(args).pipe(Effect.provideService(Console.Console, output));
   return log;
 });
@@ -56,6 +56,7 @@ describe("command options and help", () => {
       yield* runCli([project, "--platform", platform]);
       const manifest = yield* fs.readFileString(path.join(project, "package.json"));
       expect(yield* decodeName(manifest)).toStrictEqual({ name });
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 
@@ -64,6 +65,7 @@ describe("command options and help", () => {
       const output = yield* runCli(["--help"]);
       expect(output).toHaveBeenCalledWith(expect.stringContaining("--platform"));
       expect(output).toHaveBeenCalledWith(expect.stringContaining("alchemy-cloudflare"));
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 });
@@ -80,6 +82,7 @@ describe("destination validation", () => {
       expect(message).toContain("not empty");
       expect(yield* fs.readFileString(preserved)).toBe("preserve me");
       expect(yield* fs.readDirectory(directory)).toStrictEqual(["keep.txt"]);
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 
@@ -92,6 +95,7 @@ describe("destination validation", () => {
         message: "Project directory must contain letters or numbers.",
       });
       expect(yield* fs.readDirectory(directory)).toStrictEqual([]);
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 });
@@ -109,6 +113,7 @@ describe("invalid command syntax", () => {
       const result = yield* Effect.result(runCli([project, ...options]));
       expect(Result.isFailure(result)).toBe(true);
       expect(yield* fs.exists(project)).toBe(false);
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 
@@ -116,6 +121,7 @@ describe("invalid command syntax", () => {
     Effect.gen(function* () {
       const failure = yield* Effect.flip(runCli([]));
       expect(failure.message).toBe("Specify a directory and --platform in non-interactive mode.");
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 });
@@ -131,6 +137,7 @@ describe("host startup instructions", () => {
       );
       const manifest = yield* fs.readFileString(path.join(project, "wrangler.json"));
       expect(yield* decodeName(manifest)).toStrictEqual({ name: "my-app" });
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 
@@ -142,6 +149,7 @@ describe("host startup instructions", () => {
       expect(output).toHaveBeenCalledWith(
         expect.stringContaining(`Next: cd ${project} && vp install && vp run dev`),
       );
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 });

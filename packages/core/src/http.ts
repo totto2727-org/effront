@@ -58,6 +58,7 @@ export const toHttpEffect = <Services, ApplicationError, Requirements>(
     // Request layers must not reuse instances from a host's construction memo map.
     const memoMap = yield* Layer.makeMemoMap;
     const handler = yield* HttpRouter.toHttpEffect(ServerApplication.httpLayer(application)).pipe(
+      // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
       Effect.provideService(Layer.CurrentMemoMap, memoMap),
     );
     const response = yield* handler;
@@ -116,6 +117,7 @@ export const makeHttpEffect = <Services, ApplicationError, Requirements>(
           captured,
           requestContext,
         );
+        // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
         return Effect.provideContext(handler, provided);
       },
     );

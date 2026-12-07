@@ -1,9 +1,11 @@
+import { afterEach, assert, beforeEach, describe, expect, test } from "@effect/vitest";
+// oxlint-disable-next-line rules/require-effect-vitest -- Vitest static hoisting requires importing vi directly from vitest.
+import { vi } from "vitest";
 // oxlint-disable-next-line rules/no-node-imports -- The Node test inspects the actual stylesheet loaded by the client boundary.
 import { readFile } from "node:fs/promises";
 
 import type { ReactElement, ReactNode, useSyncExternalStore, ViewTransitionProps } from "react";
 import { isValidElement, ViewTransition } from "react";
-import { afterEach, assert, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { PageViewTransitionBoundary } from "./page-view-transition.tsx";
 

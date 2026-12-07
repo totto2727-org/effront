@@ -72,6 +72,7 @@ export const openBrowserRefresh = Effect.fnUntraced(function* ({
 }: BrowserFixture) {
   const initialized = yield* Deferred.make<RouteRefresher["Service"]>();
   const navigationLayer = makeNavigationApiLayer(navigation);
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   const refresher = RouteRefresher.layer.pipe(Layer.provide(navigationLayer));
   const services = Layer.mergeAll(
     BrowserEffectRunner.layer,
@@ -79,11 +80,13 @@ export const openBrowserRefresh = Effect.fnUntraced(function* ({
     navigationLayer,
     RouteLoader.layerTest(routeLoader),
     refresher,
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   ).pipe(Layer.provideMerge(network));
   const install = installRouteRefresh.pipe(
     Effect.andThen(RouteRefresher),
     Effect.flatMap((value) => Deferred.succeed(initialized, value)),
   );
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   const layer = Layer.effectDiscard(install).pipe(Layer.provideMerge(services));
   const running = yield* Layer.launch(layer).pipe(Effect.forkScoped);
   return yield* Effect.raceFirst(Deferred.await(initialized), Fiber.join(running));

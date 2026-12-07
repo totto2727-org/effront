@@ -1,8 +1,7 @@
 import { resetTransitions } from "./route-refresh-react.fixture.ts";
 
-import { beforeEach, describe, expect, it } from "@effect/vitest";
+import { beforeEach, describe, expect, it, vi } from "@effect/vitest";
 import { Deferred, Effect, Function } from "effect";
-import { vi } from "vitest";
 
 import { isDiscard, renders } from "#core/client/browser-renderer-model.ts";
 

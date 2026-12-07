@@ -42,4 +42,9 @@ export const navigationFlightLayer = Layer.effect(
   Effect.map(FlightClient, (flightClient) =>
     FlightClient.of({ ...flightClient, loadInitial: initialFlight }),
   ),
-).pipe(Layer.provide(FlightClient.layer), Layer.provide(InitialFlightStream.layer));
+).pipe(
+  // oxlint-disable-next-line rules/no-effect-provide -- The test fixture composes the FlightClient base layer.
+  Layer.provide(FlightClient.layer),
+  // oxlint-disable-next-line rules/no-effect-provide -- The test fixture composes the InitialFlightStream base layer.
+  Layer.provide(InitialFlightStream.layer),
+);

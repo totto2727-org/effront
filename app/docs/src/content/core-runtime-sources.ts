@@ -12,6 +12,7 @@ export const coreRuntimeSources = {
           captured,
           requestContext,
         );
+        // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
         return Effect.provideContext(handler, provided);
       },
     );
@@ -25,9 +26,11 @@ export const coreRuntimeSources = {
   const renderScope = yield* Scope.fork(parentScope);
   const release = Scope.close(renderScope, Exit.void);
   return yield* Effect.gen(function* () {
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     const fibers = yield* FiberSet.make().pipe(Scope.provide(renderScope));
     const runtime = yield* FiberSet.runtimePromise(fibers)<Services>();
     const fork = yield* FiberSet.runtime(fibers)<Services>();
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     const signal = yield* Effect.abortSignal.pipe(Scope.provide(renderScope));
     const { renderToReadableStream } = yield* Effect.promise(
       async () => import("@vitejs/plugin-rsc/rsc/server"),
@@ -130,6 +133,7 @@ export const isRoutedNavigation = (event: NavigationInputs): boolean =>
     // Request layers must not reuse instances from a host's construction memo map.
     const memoMap = yield* Layer.makeMemoMap;
     const handler = yield* HttpRouter.toHttpEffect(ServerApplication.httpLayer(application)).pipe(
+      // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
       Effect.provideService(Layer.CurrentMemoMap, memoMap),
     );
     const response = yield* handler;`,

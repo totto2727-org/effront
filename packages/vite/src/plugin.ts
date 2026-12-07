@@ -94,9 +94,11 @@ export type EffrontViteOptions = Readonly<{
  * @param {EffrontViteOptions} options - Optional host and application entry paths.
  * @returns {PluginOption[]} The compiler plugins and entry configuration.
  */
+// oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
 export const effront = (options: EffrontViteOptions = {}): PluginOption[] => {
   const rscEntry = options.rsc ?? "./src/entry.workers.ts";
   const application = options.application ?? "./src/entry.effront.tsx";
+  // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
   const entry: { resolved?: string } = {};
   const schemaJit: Plugin = {
     configResolved(config) {

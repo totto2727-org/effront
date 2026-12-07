@@ -3,10 +3,12 @@ import type { RouteLoad, RouteLoader, RouteResource } from "#core/client/route-l
 import { isDocumentLoad } from "#core/client/route-loader.ts";
 import type { FlightPayload } from "#core/rsc/flight.ts";
 import { assert, expect, it } from "@effect/vitest";
+// oxlint-disable-next-line rules/require-effect-vitest -- Vitest static hoisting requires importing vi directly from vitest.
+import { vi } from "vitest";
 import type { Scope } from "effect";
 import { Deferred, Effect } from "effect";
 import { HttpClient } from "effect/http";
-import { vi } from "vitest";
+
 import type { TestNavigationEntry } from "./route-loader.fixture.ts";
 import {
   flightPayload,
@@ -46,6 +48,7 @@ const withRequests = <E>(
     const requestedUrls: string[] = [];
     const client = makeHttpClient(requestedUrls);
     return Effect.scoped(
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       run(requestedUrls).pipe(Effect.provideService(HttpClient.HttpClient, client)),
     );
   });

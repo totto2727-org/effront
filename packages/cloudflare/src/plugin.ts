@@ -38,6 +38,7 @@ const ssrOutputNesting = (): Plugin => ({
  * @param {EffrontCloudflareOptions} options - Options for the Cloudflare Vite plugin.
  * @returns {PluginOption[]} The Cloudflare plugins and their SSR output configuration.
  */
+// oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
 export const effrontCloudflare = (options: EffrontCloudflareOptions = {}): PluginOption[] => [
   ...cloudflare({ ...options, viteEnvironment: rscEnvironment }),
   ssrOutputNesting(),

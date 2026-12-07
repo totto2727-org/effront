@@ -7,7 +7,6 @@ import { defineConfig } from "vite-plus";
 import application from "../../examples/loading/vite.config";
 
 // Test-only local host for the independent Loading application.
-// oxlint-disable-next-line import/no-default-export -- Vite reads the host configuration through its default export.
 export default defineConfig({
   ...application,
   plugins: [

@@ -61,6 +61,7 @@ const releaseRequest = Effect.fnUntraced(function* (
     Effect.sync(() => MutableRef.increment(hostReleases)),
   );
   const http = yield* makeHttpEffect(makeProbeApplication(acquisitions)).pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     Effect.provideService(External, external),
   );
   const handle = HttpEffect.toWebHandler(http);

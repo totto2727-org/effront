@@ -234,6 +234,7 @@ export const makeRoutesFactory = <Services>(
   function make<Options extends RoutesOptions<Services>>(
     options: Options,
   ): RoutesDefinition<Services, HasLayoutFromOptions<Options>, never>;
+  // oxlint-disable-next-line rules/no-empty-object -- The runtime or protocol API requires an empty object literal.
   function make(options: RoutesOptions<Services> = {}): AnyRoutes<Services> {
     checkOptionalConcern(options.layout, "Layout", identity);
     checkOptionalConcern(options.loading, "Loading", identity);

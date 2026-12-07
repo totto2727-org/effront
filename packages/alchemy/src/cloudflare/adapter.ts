@@ -128,6 +128,7 @@ export const makeApplicationAdapter = (toHttpEffect: typeof CoreHttpEffect): App
     }
     const captured = omitHostServices(context);
     return Effect.contextWith((live: Context.Context<never>) =>
+      // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
       Effect.provideContext(handler, Context.merge(captured, live)),
     );
   }

@@ -1,5 +1,5 @@
+// oxlint-disable-next-line rules/require-effect-vitest -- Vitest static hoisting requires importing vi directly from vitest.
 import { vi } from "vitest";
-
 import type { FlightPayload } from "#core/rsc/flight.ts";
 
 // oxlint-disable-next-line unicorn/no-null -- These are empty Flight payload slots on the browser wire.

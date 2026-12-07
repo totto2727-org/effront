@@ -1,7 +1,6 @@
 import { NodeServices } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { describe, expect, live } from "@effect/vitest";
 import { Effect, FileSystem, Path, Predicate, Schema } from "effect";
-import { describe, expect } from "vitest";
 
 import {
   commandOutput,
@@ -98,6 +97,7 @@ describe("workspace package-manager settings", () => {
       Effect.gen(function* () {
         const { workspace } = yield* sourceWorkspace;
         yield* expectPnpmConfiguration(workspace);
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       }).pipe(Effect.provide(NodeServices.layer)),
   );
 });
@@ -121,6 +121,7 @@ describe("published CLI package", () => {
           policyOverrides: [],
         }));
         expect(results).toStrictEqual(expected);
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       }).pipe(Effect.provide(NodeServices.layer)),
     integrationTimeout,
   );
@@ -156,6 +157,7 @@ describe("generated application preset", () => {
         expect(Predicate.hasProperty(error, "stdout") && error.stdout).toContain(
           "rules(effect-tracing)",
         );
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       }).pipe(Effect.provide(NodeServices.layer)),
     integrationTimeout,
   );

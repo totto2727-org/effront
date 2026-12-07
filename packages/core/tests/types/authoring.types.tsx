@@ -1,6 +1,6 @@
+import { expectTypeOf } from "@effect/vitest";
 import { Effect, Schema, SchemaTransformation } from "effect";
 import type { ReactNode } from "react";
-import { expectTypeOf } from "vite-plus/test";
 
 import { Application } from "#core/application/effront.ts";
 import type { AnyPageDefinition } from "#core/application/page.ts";
@@ -101,6 +101,7 @@ EFFRONT.Routes.make().page("/", widenedPage);
 EFFRONT.Routes.make().mount("/nested", widenedRoutes);
 
 // @ts-expect-error An empty parameter Schema cannot match a parameterized path.
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 EFFRONT.Page.make({ params: Schema.Struct({}), render: () => Effect.succeed(emptyContent) });
 const recordParamsPageOptions = {
   params: Schema.Record(Schema.String, Schema.String),

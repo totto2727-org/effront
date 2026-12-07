@@ -1,5 +1,5 @@
+import { vi } from "@effect/vitest";
 import { Deferred, Effect, Function, Layer } from "effect";
-import { vi } from "vitest";
 
 import { BrowserEffectRunner } from "#core/client/browser-effect-runner.ts";
 import { FlightClient } from "#core/client/flight-client.ts";
@@ -72,6 +72,7 @@ const openConcurrency = Effect.gen(function* () {
     routeLoaderFor(() => direct.open),
     refresh.layer,
   );
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   yield* listen(dependencies).pipe(Effect.provide(withoutNetwork));
   return { direct, first, interrupted, refresh, rendered, second };
 });

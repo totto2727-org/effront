@@ -19,6 +19,7 @@ export const makeInterruptionProbe = Effect.fnUntraced(function* () {
   const scope = yield* Scope.fork(parent);
   const started = yield* Deferred.make<boolean>();
   const interrupted = yield* Ref.make(false);
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   const runtime = yield* FiberSet.makeRuntimePromise().pipe(Scope.provide(scope));
   const render = (): Effect.Effect<never> =>
     Deferred.succeed(started, true).pipe(

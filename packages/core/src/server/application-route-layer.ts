@@ -22,6 +22,7 @@ const provideRequestContext = <Services>(applicationServices: Context.Context<Se
   HttpRouter.middleware<{ provides: Services }>()(
     (httpEffect): Effect.Effect<HttpServerResponse.HttpServerResponse, Types.unhandled> =>
       Effect.flatMap(Effect.context(), (requestContext) =>
+        // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
         httpEffect.pipe(Effect.provideContext(Context.merge(requestContext, applicationServices))),
       ),
   );
@@ -38,6 +39,7 @@ const routeParamMiddleware = (catchAll: string | null) =>
       const context = yield* HttpRouter.RouteContext;
       const { "*": captured, ...parameters } = context.params;
       // Effect HTTP owns matching and decoding. Convert its wildcard key to the authored name.
+      // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
       return yield* Effect.provideService(httpEffect, HttpRouter.RouteContext, {
         params: Object.freeze({ ...parameters, [catchAll]: captured ?? "" }),
         route: context.route,
@@ -71,10 +73,14 @@ const destinationRoutes = <Services>(
   const page = HttpRouter.add("GET", matcher, (request) =>
     renderPageRequest(identity, destination, request),
   ).pipe(
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
     Layer.provide(pageMiddleware(destination.middleware, requestContext).combine(params).layer),
   );
-  const mutation = HttpRouter.add("POST", matcher, (request) =>
-    executeServerFunction(identity, destination, request),
+  const mutation = HttpRouter.add(
+    "POST",
+    matcher,
+    (request) => executeServerFunction(identity, destination, request),
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
   ).pipe(Layer.provide(requestContext.combine(params).layer));
   return Layer.mergeAll(page, mutation);
 };
@@ -85,8 +91,11 @@ export const registerApplicationRoutes = <Services>(
   applicationServices: Context.Context<RequestServices<Services>>,
 ): RouteLayer => {
   const requestContext = provideRequestContext(applicationServices);
-  const query = HttpRouter.add("POST", ServerFnQueryPath, (request) =>
-    executeServerFunctionQuery(identity, request),
+  const query = HttpRouter.add(
+    "POST",
+    ServerFnQueryPath,
+    (request) => executeServerFunctionQuery(identity, request),
+    // oxlint-disable-next-line rules/no-effect-provide -- This runtime boundary provides service layers at the composition root.
   ).pipe(Layer.provide(requestContext.layer));
   return Layer.mergeAll(
     query,

@@ -1,5 +1,5 @@
+import { vi } from "@effect/vitest";
 import { Deferred, Effect, Layer, MutableRef } from "effect";
-import { vi } from "vitest";
 
 import { BrowserEffectRunner } from "#core/client/browser-effect-runner.ts";
 import type { BrowserRenderer } from "#core/client/browser-renderer.ts";
@@ -73,6 +73,7 @@ const runStaleResponse = Effect.fnUntraced(function* (
     routeLoaderFor(),
     refresh.layer,
   );
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   yield* listen(services).pipe(Effect.provide(withoutNetwork));
 
   return { navigation, refresh, released, rendered, transport };

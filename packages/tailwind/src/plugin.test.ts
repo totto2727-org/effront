@@ -1,3 +1,4 @@
+import { assert, describe, expect, test } from "@effect/vitest";
 // oxlint-disable-next-line rules/no-node-imports -- Vite resolves this test fixture's absolute path using the current host.
 import path from "node:path";
 // oxlint-disable-next-line rules/no-node-imports -- The fixture location is relative to this test's module URL.
@@ -5,7 +6,6 @@ import { fileURLToPath } from "node:url";
 
 import { normalizePath, resolveConfig } from "vite";
 import type { Plugin, ResolvedConfig } from "vite";
-import { assert, describe, expect, test } from "vite-plus/test";
 
 import { effrontTailwind } from "./plugin.ts";
 
@@ -26,9 +26,11 @@ interface Integration {
 
 // Invoke the extension hooks the same way for Vite's function and object hook declarations.
 const callHook = (hook: Hook, args: string[]): unknown =>
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   Reflect.apply("handler" in hook ? hook.handler : hook, {}, args);
 
 const integration = async (
+  // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
   options: Parameters<typeof effrontTailwind>[number] = {},
 ): Promise<Integration> => {
   const config = await resolveConfig(

@@ -1,8 +1,7 @@
 import { readTransitions, resetTransitions } from "./route-refresh-react.fixture.ts";
 
-import { beforeEach, describe, expect, it } from "@effect/vitest";
+import { beforeEach, describe, expect, it, vi } from "@effect/vitest";
 import { Deferred, Effect, Function, Layer } from "effect";
-import { vi } from "vitest";
 
 import { loadFailure } from "#core/client/flight-client-model.ts";
 import { RouteRefresher } from "#core/client/route-refresh.ts";
@@ -30,6 +29,7 @@ describe("initial route refresh service", () => {
     const navigation = new TestNavigation();
     const streamed = vi.fn<() => void>();
     const navigationLayer = makeNavigationApiLayer(navigation);
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     const services = RouteRefresher.layer.pipe(Layer.provide(navigationLayer));
     return Effect.gen(function* () {
       const refresher = yield* RouteRefresher;
@@ -42,6 +42,7 @@ describe("initial route refresh service", () => {
       yield* refresher.refreshCurrentRoute("server-function");
       expect(streamed).toHaveBeenCalledOnce();
       expect(navigation.reloadDocument).toHaveBeenCalledOnce();
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     }).pipe(Effect.provide(services));
   });
 });

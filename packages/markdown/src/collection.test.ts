@@ -1,7 +1,7 @@
-import { live } from "@effect/vitest";
+import { assert, describe, expect, live } from "@effect/vitest";
 import { Effect } from "effect";
 import { MarkdownError } from "./error.ts";
-import { assert, describe, expect } from "vite-plus/test";
+
 import { createMarkdownCollection } from "./collection.ts";
 import type { MarkdownCollection, MarkdownEntry } from "./collection.ts";
 
@@ -162,9 +162,13 @@ describe("application URL policy and Vite asset content", () => {
 describe("invalid Markdown inputs and references", () => {
   live.each([
     { basePath: "/manual", documents: { "index.md": "" } },
+    // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
     { basePath: "manual", documents: {} },
+    // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
     { basePath: "/manual?query=1", documents: {} },
+    // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
     { basePath: "/manual#heading", documents: {} },
+    // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
     { basePath: "/manual/../outside", documents: {} },
     { basePath: "/manual", documents: { "../elsewhere/page.md": "" } },
     {
@@ -176,6 +180,7 @@ describe("invalid Markdown inputs and references", () => {
     {
       assets: { "../elsewhere/logo.svg": "/logo.svg" },
       basePath: "/manual",
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       documents: {},
     },
   ])("returns configuration failures through the typed error channel: %j", (options) =>

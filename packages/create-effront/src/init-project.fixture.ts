@@ -1,6 +1,7 @@
+import { expect } from "@effect/vitest";
 import { Data, Effect, FileSystem, Path, Predicate, Schema, Stream } from "effect";
 import { ChildProcess } from "effect/process";
-import { expect } from "vitest";
+
 import vitePlusPackage from "vite-plus/package.json" with { type: "json" };
 
 import { createProject } from "./init.ts";

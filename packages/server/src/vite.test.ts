@@ -1,10 +1,9 @@
 import { NodeServices } from "@effect/platform-node";
-import { live } from "@effect/vitest";
+import { afterEach, describe, expect, live, test, vi } from "@effect/vitest";
 import { effront } from "@effront/vite";
 import { Effect, FileSystem, Path } from "effect";
 import { resolveConfig } from "vite";
 import type { PluginOption, ResolvedConfig, UserConfig } from "vite";
-import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { effrontServer } from "./vite.ts";
 
@@ -28,8 +27,10 @@ const resolveHost = Effect.fnUntraced(function* (options: UserConfig, command: "
     ),
   );
   return { config, path, root };
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }, Effect.provide(NodeServices.layer));
 
+// oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
 const resolveBuild = resolveHost({}, "build");
 
 const restoreEnv = (): void => {
@@ -70,6 +71,7 @@ describe("native server build configuration", () => {
 
   live("omits the production startup and forced NODE_ENV in development", () =>
     Effect.gen(function* () {
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       const { config } = yield* resolveHost({}, "serve");
       const { rsc, ssr } = config.environments;
       expect(rsc?.build.rolldownOptions.input).toStrictEqual({ index: "./src/entry.rsc.ts" });
@@ -142,6 +144,7 @@ const localEnv = Effect.gen(function* () {
   const envDir = yield* fs.makeTempDirectoryScoped({ directory: tmp, prefix: "server-vite-env-" });
   yield* fs.writeFileString(path.join(envDir, ".env"), "NODE_ENV=development\n");
   return envDir;
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
 }).pipe(Effect.provide(NodeServices.layer));
 
 describe("native server mode overrides", () => {

@@ -1,7 +1,7 @@
-import { live } from "@effect/vitest";
+import { describe, expect, expectTypeOf, live, test, vi } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { WorkersRequestContext } from "@effront/core/workers";
-import { describe, expect, expectTypeOf, test, vi } from "vitest";
+
 import {
   createWorkersContextAccessors,
   getWorkersEnv,
@@ -46,6 +46,7 @@ describe("workers context accessors for Cloudflare", () => {
         actual.executionContext.waitUntil(pending);
         return { actual, direct, env };
       });
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
       const { actual, direct, env } = yield* read.pipe(Effect.provide(layer));
       expect(env).toBe(context.env);
       expect(actual).toBe(context);

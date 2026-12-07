@@ -39,8 +39,10 @@ export const listenToControlledRoutes = Effect.fnUntraced(function* (
     BrowserRenderer.layerTest(makeBrowserRenderer()),
     makeNavigationApiLayer(navigation),
     routeLoader(routes),
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   ).pipe(Layer.provideMerge(transport));
   const install = installClientRouter.pipe(Effect.andThen(Deferred.done(installed, Exit.void)));
+  // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
   const router = Layer.effectDiscard(install).pipe(Layer.provideMerge(services));
   const running = yield* Layer.launch(router).pipe(Effect.forkScoped);
   yield* Effect.raceFirst(Deferred.await(installed), Fiber.join(running));

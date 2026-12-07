@@ -1,5 +1,5 @@
+import { describe, expect, test } from "@effect/vitest";
 import { Array } from "effect";
-import { describe, expect, test } from "vite-plus/test";
 
 import japaneseRoutes from "./articles/guide/routes.md?raw";
 import englishRoutes from "./en/articles/guide/routes.md?raw";

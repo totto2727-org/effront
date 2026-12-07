@@ -124,8 +124,11 @@ describe("application layer and service contracts", () => {
       }),
     });
     const ApplicationLayer = Layer.mergeAll(
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       Layer.succeed(LayoutService, LayoutService.of({})),
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       Layer.succeed(PageService, PageService.of({})),
+      // oxlint-disable-next-line rules/no-empty-object -- The test fixture or API requires an empty object literal.
       Layer.succeed(NestedPageService, NestedPageService.of({})),
     );
     const App = ServiceEFFRONT.make({

@@ -66,6 +66,7 @@ it.effect("returns a top-level Stream as a live Flight ReadableStream", () =>
     const events: string[] = [];
     const scope = yield* recordedScope(events);
     const source = Stream.make("first", "second").pipe(Stream.ensuring(producerFinalizer(events)));
+    // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides scoped test layers or services.
     const result = yield* serverFnResponse(Effect.succeed(source)).pipe(Scope.provide(scope));
     yield* expectPublishedChunks(result);
 
