@@ -207,8 +207,8 @@ catalogs:
       specifier: ^0.1.0
       version: 0.1.0
     '@totto2727/oxlint':
-      specifier: ^0.5.0
-      version: 0.5.0
+      specifier: ^0.7.0
+      version: 0.7.0
     '@tsconfig/strictest':
       specifier: ^2.0.8
       version: 2.0.8
@@ -319,7 +319,7 @@ importers:
         version: 0.1.0
       '@totto2727/oxlint':
         specifier: 'catalog:'
-        version: 0.5.0(oxlint-tsgolint@7.0.2003)(vite-plus@1.1.0(@types/node@24.19.1)(@vitest/ui@5.0.3)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.64.0)(typescript@7.0.2)(yaml@2.9.1))
+        version: 0.7.0(oxlint-tsgolint@7.0.2003)(vite-plus@1.1.0(@types/node@24.19.1)(@vitest/ui@5.0.3)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.64.0)(typescript@7.0.2)(yaml@2.9.1))
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.1
@@ -3766,8 +3766,8 @@ packages:
   '@totto2727/gitignore-patterns@0.1.0':
     resolution: {integrity: sha512-hg8SkhlD4pDixWp3EDcsTTXkXM2KKR7H5Xl+ypqC0tced1Z7n3OG+rgBXkemOsgvYBP+TykpKztPyOrAi7ogRA==}
 
-  '@totto2727/oxlint@0.5.0':
-    resolution: {integrity: sha512-RU4YBbSxn9LhCdqM2KOh25DUB60vYMRo7RrKWXRq+5N7I/m3yjhxOGil3qYAb7CT3vUCXM4FAt+UKwmqNr5ydA==}
+  '@totto2727/oxlint@0.7.0':
+    resolution: {integrity: sha512-W1bgAGSWYv0WhTua0wVe3RgIIeiz3QMemk6BbvGCSZgI5TvjluEa+uBjBsPbA3/tYi0hk+1FioXUQAZwj5cy9Q==}
     engines: {node: '>=24'}
 
   '@tsconfig/strictest@2.0.8':
@@ -7562,7 +7562,7 @@ snapshots:
     dependencies:
       ignore: 7.0.9
 
-  '@totto2727/oxlint@0.5.0(oxlint-tsgolint@7.0.2003)(vite-plus@1.1.0(@types/node@24.19.1)(@vitest/ui@5.0.3)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.64.0)(typescript@7.0.2)(yaml@2.9.1))':
+  '@totto2727/oxlint@0.7.0(oxlint-tsgolint@7.0.2003)(vite-plus@1.1.0(@types/node@24.19.1)(@vitest/ui@5.0.3)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.64.0)(typescript@7.0.2)(yaml@2.9.1))':
     dependencies:
       '@oxlint/plugins': 1.94.0
       effect: 4.1.7

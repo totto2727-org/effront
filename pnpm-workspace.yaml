@@ -22,7 +22,7 @@ catalog:
   "@tailwindcss/vite": ^4.3.3
   "@tanstack/react-query": ^5.104.1
   "@totto2727/gitignore-patterns": ^0.1.0
-  "@totto2727/oxlint": ^0.5.0
+  "@totto2727/oxlint": ^0.7.0
   "@tsconfig/strictest": ^2.0.8
   "@types/bun": ^1.4.2
   "@types/node": ^24.19.1
@@ -62,6 +62,10 @@ overrides:
   "vitest@*": 5.0.3
 
 # Intentional Effront exception: no minimumReleaseAge policy.
+# Temporary exception for the shared Oxlint 0.7.0 adoption. Remove after 2026-12-08T13:47:06Z, 24 hours after the 0.7.0 publication.
+minimumReleaseAgeExclude:
+  - "@totto2727/oxlint@0.7.0"
+
 allowBuilds:
   bun: true
   esbuild: true

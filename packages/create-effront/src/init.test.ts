@@ -67,7 +67,7 @@ describe("shared starter application", () => {
       expect(manifest).toMatchObject({
         devDependencies: {
           "@totto2727/gitignore-patterns": "^0.1.0",
-          "@totto2727/oxlint": "^0.5.0",
+          "@totto2727/oxlint": "^0.7.0",
           "vite-plus": "^1.1.0",
         },
         name: "my-app",
