@@ -2,12 +2,16 @@
   "name": "@effront/e2e-dev",
   "private": true,
   "type": "module",
+  "imports": {
+    "#fixture/content.ts": "./fixture/content.ts"
+  },
   "scripts": {
     "test": "playwright test"
   },
   "devDependencies": {
     "@comark/react": "catalog:",
     "@effect/platform-browser": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@effront/cloudflare": "workspace:*",
     "@effront/core": "workspace:*",
     "@effront/markdown": "workspace:*",

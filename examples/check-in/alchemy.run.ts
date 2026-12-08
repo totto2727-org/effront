@@ -3,11 +3,13 @@ import * as Cloudflare from "alchemy/Cloudflare";
 import { Effect } from "effect";
 import CheckIn from "./src/entry.workers";
 
-export default Stack(
+const stack = Stack(
   "effront-check-in-example",
-  { state: localState(), providers: Cloudflare.providers() },
+  { providers: Cloudflare.providers(), state: localState() },
   Effect.gen(function* () {
     const site = yield* CheckIn;
     return { url: site.url };
   }),
 );
+
+export default stack;
