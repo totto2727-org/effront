@@ -115,6 +115,6 @@ export const expectPnpmConfiguration = Effect.fnUntraced(function* (
     `  "vitest@*": ${installedVitest}`,
   ].join("\n");
   expect(file.replaceAll("'", '"')).toContain(expectedOverrides);
-  expect(file).not.toMatch(workspace ? /^minimumReleaseAge(?:Strict)?:/mu : /^minimumReleaseAge/mu);
+  expect(file).not.toMatch(/^minimumReleaseAge/mu);
   expect(file.split("allowBuilds:\n")[1]).toBe(expectedBuilds);
 });
