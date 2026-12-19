@@ -15,7 +15,6 @@ const readers = [
   "examples/AGENTS.md",
   "app/docs/docs/AUTHORING.md",
   packageReadme,
-  "packages/markdown/AGENTS.md",
   "packages/markdown/docs/IMPLEMENTATION.md",
 ];
 const markdownLink = /\]\((?<target>[^)]+)\)/gu;
