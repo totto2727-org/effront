@@ -7,15 +7,41 @@
 
 @requirement("REQ-EFFRONT-000", "Effront HTTP routing, Server Function origin boundary, SSR/Flight selection, and request-scope lifetime contract")
 spec RoutingAndServerFn {
-  enum Phase { Idle, Streaming, Completed }
-  enum RequestKind { GetPage, PostServerFnAction, PostServerFnQuery }
-  enum ContentLengthState { LengthOk, LengthInvalidOrOverLimit }
-  enum AcceptKind { AcceptHtml, AcceptFlight }
-  enum ParamsState { ParamsValid, ParamsInvalid }
-  enum OriginState { OriginSameHost, OriginMissingOrMismatch }
-  enum BodyState { BodyValid, BodyInvalid }
-  enum ResponseFormat { NoFormat, FormatHtmlStream, FormatFlightStream, FormatEmptyOrText }
-  enum Status { NoStatus, Status200, Status400, Status403, Status404, Status413 }
+  enum Phase {
+    Idle, Streaming, Completed
+  }
+
+  enum RequestKind {
+    GetPage, PostServerFnAction, PostServerFnQuery
+  }
+
+  enum ContentLengthState {
+    LengthOk, LengthInvalidOrOverLimit
+  }
+
+  enum AcceptKind {
+    AcceptHtml, AcceptFlight
+  }
+
+  enum ParamsState {
+    ParamsValid, ParamsInvalid
+  }
+
+  enum OriginState {
+    OriginSameHost, OriginMissingOrMismatch
+  }
+
+  enum BodyState {
+    BodyValid, BodyInvalid
+  }
+
+  enum ResponseFormat {
+    NoFormat, FormatHtmlStream, FormatFlightStream, FormatEmptyOrText
+  }
+
+  enum Status {
+    NoStatus, Status200, Status400, Status403, Status404, Status413
+  }
 
   state {
     phase: Phase,
@@ -83,13 +109,17 @@ spec RoutingAndServerFn {
       scope_open = false
       format = FormatEmptyOrText
       status = Status404
-    } else {
+    }
+
+    else {
       phase = Streaming
       scope_open = true
       status = Status200
       if acc == AcceptFlight {
         format = FormatFlightStream
-      } else {
+      }
+
+      else {
         format = FormatHtmlStream
       }
     }
@@ -112,21 +142,27 @@ spec RoutingAndServerFn {
       scope_open = false
       format = FormatEmptyOrText
       status = Status403
-    } else {
+    }
+
+    else {
       if b == BodyInvalid {
         phase = Completed
         server_fn_executed = false
         scope_open = false
         format = FormatEmptyOrText
         status = Status400
-      } else {
+      }
+
+      else {
         phase = Streaming
         server_fn_executed = true
         scope_open = true
         status = Status200
         if acc == AcceptFlight {
           format = FormatFlightStream
-        } else {
+        }
+
+        else {
           format = FormatHtmlStream
         }
       }
@@ -150,14 +186,18 @@ spec RoutingAndServerFn {
       scope_open = false
       format = FormatEmptyOrText
       status = Status403
-    } else {
+    }
+
+    else {
       if b == BodyInvalid {
         phase = Completed
         server_fn_executed = false
         scope_open = false
         format = FormatEmptyOrText
         status = Status400
-      } else {
+      }
+
+      else {
         phase = Streaming
         server_fn_executed = true
         scope_open = true
@@ -190,41 +230,41 @@ spec RoutingAndServerFn {
   @requirement("REQ-EFFRONT-007", "Oversized Content-Length always fails with 413 without executing any Server Function")
   invariant OversizedNeverExecutes {
     (phase != Idle and content_length == LengthInvalidOrOverLimit)
-      => (status == Status413 and not server_fn_executed and not scope_open)
+    =>(status == Status413 and not server_fn_executed and not scope_open)
   }
 
   @requirement("REQ-EFFRONT-008", "Cross-origin or missing-origin Server Function requests are always rejected with 403 and never execute")
   invariant CrossOriginServerFnBlocked {
     (phase != Idle and content_length == LengthOk
-      and (req_kind == PostServerFnAction or req_kind == PostServerFnQuery)
-      and origin == OriginMissingOrMismatch)
-      => (status == Status403 and not server_fn_executed)
+    and(req_kind == PostServerFnAction or req_kind == PostServerFnQuery)
+    and origin == OriginMissingOrMismatch)
+    =>(status == Status403 and not server_fn_executed)
   }
 
   @requirement("REQ-EFFRONT-009", "Server Function execution requires valid Content-Length, same-host Origin, valid body, and a fresh per-request MemoMap")
   invariant ServerFnExecutionRequiresGuards {
-    server_fn_executed => (
-      content_length == LengthOk
-      and origin == OriginSameHost
-      and body == BodyValid
-      and fresh_memo_map
-      and (req_kind == PostServerFnAction or req_kind == PostServerFnQuery)
+    server_fn_executed =>(
+    content_length == LengthOk
+    and origin == OriginSameHost
+    and body == BodyValid
+    and fresh_memo_map
+    and(req_kind == PostServerFnAction or req_kind == PostServerFnQuery)
     )
   }
 
   @requirement("REQ-EFFRONT-010", "Invalid GET page params always produce 404 without streaming HTML or Flight")
   invariant InvalidGetParamsReturn404 {
     (phase != Idle and content_length == LengthOk and req_kind == GetPage and params == ParamsInvalid)
-      => (status == Status404 and format == FormatEmptyOrText and not scope_open)
+    =>(status == Status404 and format == FormatEmptyOrText and not scope_open)
   }
 
   @requirement("REQ-EFFRONT-011", "All router-handled responses carry private no-store and Vary: Accept")
   invariant RouterResponsesPrivateAndVaryAccept {
-    (phase != Idle and status != Status413) => (private_no_store and vary_accept)
+    (phase != Idle and status != Status413) =>(private_no_store and vary_accept)
   }
 
   @requirement("REQ-EFFRONT-012", "Request scope stays open iff a Flight or HTML stream is active")
   invariant ScopeBoundToStreamLifetime {
-    scope_open == (phase == Streaming)
+    scope_open ==(phase == Streaming)
   }
 }

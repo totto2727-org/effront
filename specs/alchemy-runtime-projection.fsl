@@ -7,10 +7,21 @@
 
 @requirement("REQ-ALCHEMY-000", "Alchemy Cloudflare Worker deployment/runtime graph separation, capability capture, and runtime projection contract")
 spec AlchemyRuntimeProjection {
-  enum Phase { Idle, Constructed, Projected, Serving }
-  enum GraphKind { DeploymentGraph, RscRuntimeGraph, SsrRuntimeGraph }
-  enum ModuleKind { DeploymentModule, InfraProviderFactory, RuntimeConfigOrBrowserApi, UnlistedRuntimeExport }
-  enum ContextSource { NoContext, CapturedAppOnly, LiveOverCaptured }
+  enum Phase {
+    Idle, Constructed, Projected, Serving
+  }
+
+  enum GraphKind {
+    DeploymentGraph, RscRuntimeGraph, SsrRuntimeGraph
+  }
+
+  enum ModuleKind {
+    DeploymentModule, InfraProviderFactory, RuntimeConfigOrBrowserApi, UnlistedRuntimeExport
+  }
+
+  enum ContextSource {
+    NoContext, CapturedAppOnly, LiveOverCaptured
+  }
 
   state {
     phase: Phase,
@@ -59,7 +70,9 @@ spec AlchemyRuntimeProjection {
     optimize_deps_mutated = false
     if m == DeploymentModule or m == InfraProviderFactory {
       module_stripped = true
-    } else {
+    }
+
+    else {
       module_stripped = false
     }
   }
@@ -91,7 +104,7 @@ spec AlchemyRuntimeProjection {
 
   @requirement("REQ-ALCHEMY-005", "Deployment graph never imports RSC runtime or invokes the application loader")
   invariant DeploymentGraphStaysIsolated {
-    graph == DeploymentGraph => (not rsc_imported and not loader_invoked)
+    graph == DeploymentGraph =>(not rsc_imported and not loader_invoked)
   }
 
   @requirement("REQ-ALCHEMY-006", "Captured capability context never retains host-owned services")
@@ -101,13 +114,13 @@ spec AlchemyRuntimeProjection {
 
   @requirement("REQ-ALCHEMY-007", "Active request handling always merges live request services over captured capabilities")
   invariant LiveServicesTakePrecedence {
-    phase == Serving => (effective_context == LiveOverCaptured and loader_invoked)
+    phase == Serving =>(effective_context == LiveOverCaptured and loader_invoked)
   }
 
   @requirement("REQ-ALCHEMY-008", "Runtime projection is a deployment denylist: strips only DeploymentModule and InfraProviderFactory, never RuntimeConfigOrBrowserApi or UnlistedRuntimeExport")
   invariant ProjectionIsDenylistOnly {
-    phase == Projected => (
-      module_stripped == (projected_module == DeploymentModule or projected_module == InfraProviderFactory)
+    phase == Projected =>(
+    module_stripped ==(projected_module == DeploymentModule or projected_module == InfraProviderFactory)
     )
   }
 
