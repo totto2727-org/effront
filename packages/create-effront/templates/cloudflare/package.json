@@ -6,10 +6,10 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@effect/platform-browser": "^4.0.2",
+    "@effect/platform-browser": "^4.2.2",
     "@effront/cloudflare": "^0.4.2",
     "@effront/core": "^0.4.2",
-    "effect": "^4.0.2",
+    "effect": "^4.2.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

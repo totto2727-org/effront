@@ -126,7 +126,7 @@ for (const platform of platforms) {
           expect(version).toBe(`^${packageJson.version}`);
         }
         if (name === "effect" || name.startsWith("@effect/")) {
-          expect(version).toBe("^4.0.2");
+          expect(version).toBe("^4.2.2");
         }
       }
     }
@@ -182,6 +182,7 @@ it("creates a standalone Cloudflare Worker without Alchemy or bindings", async (
   const wrangler = JSON.parse(await readFile(join(directory, "wrangler.json"), "utf8"));
   expect(manifest.dependencies).toHaveProperty("@effront/cloudflare", `^${packageJson.version}`);
   expect(manifest.dependencies).not.toHaveProperty("@effront/alchemy");
+  expect(manifest.dependencies).not.toHaveProperty("@alchemy.run/cloudflare");
   expect(manifest.dependencies).not.toHaveProperty("alchemy");
   expect(manifest.dependencies).not.toHaveProperty("@effront/server");
   expect(manifest.devDependencies).toHaveProperty("wrangler", "^4.148.0");
@@ -204,6 +205,8 @@ it("keeps standalone Cloudflare hosting out of the Alchemy project", async () =>
   const config = await readFile(join(directory, "vite.config.ts"), "utf8");
   const runner = await readFile(join(directory, "alchemy.run.ts"), "utf8");
   expect(manifest.dependencies).toHaveProperty("@effront/alchemy", `^${packageJson.version}`);
+  expect(manifest.dependencies).toHaveProperty("@alchemy.run/cloudflare", "^2.0.0-beta.88");
+  expect(manifest.dependencies).toHaveProperty("alchemy", "^2.0.0-beta.88");
   expect(manifest.dependencies).not.toHaveProperty("@effront/cloudflare");
   expect(manifest.dependencies).not.toHaveProperty("@effront/server");
   expect(worker).toContain("makeApplicationHttpEffect");

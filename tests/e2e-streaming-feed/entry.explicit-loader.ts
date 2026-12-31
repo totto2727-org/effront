@@ -1,5 +1,5 @@
 import { makeApplicationHttpEffect } from "@effront/alchemy/cloudflare";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Effect } from "effect";
 
 export default Cloudflare.Worker(

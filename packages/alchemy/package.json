@@ -36,6 +36,7 @@
     "tag": "latest"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
     "@effect/platform-node": "catalog:",
     "@effront/core": "workspace:*",
     "@effront/vite": "workspace:*",
@@ -44,6 +45,7 @@
     "vite": "catalog:"
   },
   "peerDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
     "@effront/core": "workspace:^",
     "@effront/vite": "workspace:^",
     "alchemy": "catalog:",

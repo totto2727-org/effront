@@ -65,7 +65,7 @@ describe("Alchemy Vite graph composition", () => {
     const id = Reflect.apply(resolveEntry, {}, ["virtual:effront/alchemy/cloudflare/entry"]);
     const source = Reflect.apply(loadEntry, {}, [id]) as string;
     expect(source).toContain('import { env, WorkerEntrypoint } from "cloudflare:workers"');
-    expect(source).toContain('"alchemy/Cloudflare/Workers"');
+    expect(source).toContain('"@alchemy.run/cloudflare/Workers"');
     expect(source).toContain(JSON.stringify(normalizePath(resolve(root, "src/entry.workers.ts"))));
     expect(source).toContain("name: env.ALCHEMY_STACK_NAME");
     expect(source).toContain("stage: env.ALCHEMY_STAGE");

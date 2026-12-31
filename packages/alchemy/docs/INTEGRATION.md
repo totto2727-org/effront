@@ -85,7 +85,7 @@ Both approaches use the official CLI and do not require a manually registered ru
 
 ## Compatibility
 
-The integration pins Alchemy and its Cloudflare runtime to `2.0.0-beta.81` and uses the stable Effect v4 family with the shared `^4.0.1` range.
+The integration pins Alchemy, `@alchemy.run/cloudflare`, and its Cloudflare runtime to `2.0.0-beta.88` (matching the shared Cloudflare state store v9 schema) and uses the stable Effect v4 family with the shared `^4.2.2` range.
 The range accepts v4 minor and patch releases but excludes prereleases and v5. The lockfile records the concrete tested versions.
 
 Stable Effect v4 moved `effect/unstable/*` modules to public paths such as `effect/http`, `effect/cli`, and `effect/schema`.

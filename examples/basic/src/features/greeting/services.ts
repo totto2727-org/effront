@@ -1,4 +1,4 @@
-import type { ReadWriteNamespaceClient } from "alchemy/Cloudflare/KV";
+import type { ReadWriteNamespaceClient } from "@alchemy.run/cloudflare/KV";
 import { Context, Effect, Layer } from "effect";
 
 /** Capability constructed by Alchemy, consumed only by the request layer. */

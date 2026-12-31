@@ -308,7 +308,10 @@ describe("effrontServer native middleware", () => {
       expect(events).toEqual(["acquired"]);
       await server.close();
       expect(events).toEqual(["acquired", "released"]);
-      await reader.cancel();
+      // Effect 4.2+ aborts in-flight responses whose headers were already sent rather than
+      // ending them normally, so the client observes a terminated stream.
+      await expect(reader.read()).rejects.toThrow();
+      reader.releaseLock();
     } finally {
       host.closeAllConnections();
       await new Promise<void>((resolve, reject) =>

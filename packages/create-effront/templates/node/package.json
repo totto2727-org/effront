@@ -6,11 +6,11 @@
     "start": "node dist/rsc/server.js"
   },
   "dependencies": {
-    "@effect/platform-browser": "^4.0.2",
-    "@effect/platform-node": "^4.0.2",
+    "@effect/platform-browser": "^4.2.2",
+    "@effect/platform-node": "^4.2.2",
     "@effront/core": "^0.4.2",
     "@effront/server": "^0.4.2",
-    "effect": "^4.0.2",
+    "effect": "^4.2.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

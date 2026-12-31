@@ -1,7 +1,7 @@
 import { builtinModules } from "node:module";
 import { fileURLToPath } from "node:url";
 
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import { build } from "vite";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -39,7 +39,7 @@ describe("subtractive Alchemy runtime compatibility", () => {
 
   it("keeps non-KV capabilities and runtime providers while removing deployment code", async () => {
     const { resolve, load } = hooks();
-    const id = resolve("alchemy/Cloudflare")!;
+    const id = resolve("@alchemy.run/cloudflare")!;
     const first = load(id)!;
     expect(load(id)).toBe(first);
     const code = await first;
@@ -67,7 +67,7 @@ describe("subtractive Alchemy runtime compatibility", () => {
 
   it("preserves R2 runtime and HTTP APIs without enumerating allowed capabilities", async () => {
     const { resolve, load } = hooks();
-    const code = await load(resolve("alchemy/Cloudflare/R2")!)!;
+    const code = await load(resolve("@alchemy.run/cloudflare/R2")!)!;
     const names = exportsOf(code);
     expect(names).toEqual(
       expect.arrayContaining([
@@ -94,7 +94,8 @@ describe("subtractive Alchemy runtime compatibility", () => {
         {
           name: "effront-test:alchemy-worker",
           resolveId: (id) => (id === entry ? id : undefined),
-          load: (id) => (id === entry ? 'export * from "alchemy/Cloudflare/Workers";' : undefined),
+          load: (id) =>
+            id === entry ? 'export * from "@alchemy.run/cloudflare/Workers";' : undefined,
         },
       ],
       build: {
@@ -134,6 +135,6 @@ describe("subtractive Alchemy runtime compatibility", () => {
     expect(Reflect.apply(plugin.applyToEnvironment!, {}, [{ name: "ssr" }])).toBe(true);
     expect(resolve("other-package")).toBeUndefined();
     expect(load("/application/worker.ts")).toBeUndefined();
-    expect(() => resolve("alchemy/Cloudflare/StateStore")).toThrow("deployment-only");
+    expect(() => resolve("@alchemy.run/cloudflare/StateStore")).toThrow("deployment-only");
   });
 });

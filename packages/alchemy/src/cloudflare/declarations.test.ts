@@ -37,6 +37,12 @@ it("packed default and react-server declarations preserve application capabiliti
     symlinkSync(join(owner, "node_modules"), join(packed, "node_modules"), "dir");
     mkdirSync(join(workspace, "node_modules/@effront"), { recursive: true });
     symlinkSync(packed, join(workspace, "node_modules/@effront/alchemy"), "dir");
+    mkdirSync(join(workspace, "node_modules/@alchemy.run"), { recursive: true });
+    symlinkSync(
+      join(owner, "node_modules/@alchemy.run/cloudflare"),
+      join(workspace, "node_modules/@alchemy.run/cloudflare"),
+      "dir",
+    );
     for (const dependency of ["effect", "@effront/core", "alchemy"]) {
       symlinkSync(
         join(owner, "node_modules", dependency),
@@ -58,8 +64,8 @@ it("packed default and react-server declarations preserve application capabiliti
         import { makeApplicationHttpEffect ${configured ? "" : ", applicationHttpEffect"} } from ${JSON.stringify(entry)};
         import type { ApplicationDefinition } from "@effront/core";
         import type { HttpApplicationEffect } from "@effront/core/http";
-        import type { CloudflareEnvironment } from "alchemy/Cloudflare";
-        import type { Request, Worker, WorkerEnvironment, WorkerExecutionContext } from "alchemy/Cloudflare/Workers";
+        import type { CloudflareEnvironment } from "@alchemy.run/cloudflare";
+        import type { Request, Worker, WorkerEnvironment, WorkerExecutionContext } from "@alchemy.run/cloudflare/Workers";
         import { Context, Effect } from "effect";
         class ControlApi extends Context.Service<ControlApi, { readonly read: () => string }>()("consumer/ControlApi") {}
         type Failure = { readonly _tag: "ApplicationFailure" };
@@ -118,7 +124,9 @@ it("packed default and react-server declarations preserve application capabiliti
       if (!file.endsWith(".d.ts")) continue;
       const declaration = readFileSync(join(packed, "dist/cloudflare", file), "utf8");
       const references = [
-        ...declaration.matchAll(/(?:from\s*|import\()(["'])(alchemy(?:\/[^"']*)?)\1/g),
+        ...declaration.matchAll(
+          /(?:from\s*|import\()(["'])((?:alchemy|@alchemy\.run\/cloudflare)(?:\/[^"']*)?)\1/g,
+        ),
       ];
       for (const match of references) {
         if (match[2]) specifiers.add(match[2]);
