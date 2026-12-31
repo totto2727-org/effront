@@ -1,6 +1,6 @@
 import type { ApplicationDefinition } from "@effront/core";
 import type { HttpApplicationEffect } from "@effront/core/http";
-import { CloudflareEnvironment } from "alchemy/Cloudflare";
+import { CloudflareEnvironment } from "@alchemy.run/cloudflare";
 import { RuntimeContext } from "alchemy/RuntimeContext";
 import { Context, Effect, Layer, Option, Scope } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";

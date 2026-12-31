@@ -4,12 +4,14 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { purePlugin } from "alchemy/Bundle/PurePlugin";
+import { unreachableChunksPlugin } from "alchemy/Bundle/UnreachableChunksPlugin";
 import { build, transformWithOxc, type Plugin } from "vite";
 
 // These modules start local hosts, build deployment artifacts, or manage stack state.
 // BrowserLocal and WorkerConfigProvider intentionally remain: they are runtime APIs.
 const deploymentModules = new Set([
   "Providers",
+  "LocalRuntime",
   "StateStore/index",
   "StateStore/State",
   "Workers/Source",
@@ -19,13 +21,35 @@ const deploymentModules = new Set([
   "Containers/ContainerBundle",
   "Containers/ContainerProvider",
   "Containers/LocalContainerProvider",
+  "AI/QuerySearchLocal",
+  "AI/QuerySearchNamespaceLocal",
+  "DNS/ReadDnsLocal",
+  "DNS/WriteDnsLocal",
+  "DNS/ReadWriteDnsLocal",
+  "Flagship/ReadFlagsLocal",
+  "K2/ReadSubscriptionLocal",
+  "K2/StreamSinkLocal",
+  "K2/WriteStreamLocal",
+  "KV/InstantNamespaceLocal",
   "KV/ReadNamespaceLocal",
   "KV/WriteNamespaceLocal",
   "KV/ReadWriteNamespaceLocal",
+  "Pipelines/StreamSinkLocal",
+  "Pipelines/WriteStreamLocal",
+  "Queues/QueueSinkLocal",
+  "Queues/WriteQueueLocal",
   "R2/ReadBucketLocal",
   "R2/WriteBucketLocal",
   "R2/ReadWriteBucketLocal",
   "D1/QueryDatabaseLocal",
+  "Tunnel/ReadTunnelLocal",
+  "Tunnel/WriteTunnelLocal",
+  "Tunnel/ReadWriteTunnelLocal",
+  "Vectorize/SearchIndexLocal",
+]);
+// Local-simulator helpers exported alongside runtime resources that pull in LocalRuntime.
+const deploymentExports = new Map<string, ReadonlySet<string>>([
+  ["Flagship/Flag", new Set(["localFlagshipStore"])],
 ]);
 
 /**
@@ -35,11 +59,12 @@ const deploymentModules = new Set([
  * Preserve unlisted exports. This is a deployment-code denylist, not a feature allowlist.
  */
 export const alchemyRuntimeProjection = (): Plugin => {
-  const root = dirname(dirname(fileURLToPath(import.meta.resolve("alchemy"))));
-  const cloudflare = join(root, "src/Cloudflare");
+  const root = dirname(dirname(fileURLToPath(import.meta.resolve("@alchemy.run/cloudflare"))));
+  const cloudflare = join(root, "src");
   const prefix = "\0effront:alchemy-runtime:";
   const facadePrefix = "\0effront:alchemy-facade:";
   const cache = new Map<string, Promise<string>>();
+  const providersCache = new Map<string, Promise<ReadonlySet<string>>>();
   const excluded = (file: string) =>
     deploymentModules.has(relative(cloudflare, file).replace(/\.ts$/, ""));
   const facade = (file: string) => facadePrefix + file;
@@ -60,43 +85,58 @@ export const alchemyRuntimeProjection = (): Plugin => {
             if (!id.startsWith(facadePrefix)) return;
             const file = id.slice(facadePrefix.length);
             if (excluded(file)) return "export {};";
-            const original = readFileSync(file, "utf8");
-            // Only actual infrastructure-provider factories are omitted. A runtime
-            // ConfigProvider is not excluded just because its name ends in Provider.
-            const transformed = await transformWithOxc(original, file);
-            const ast = this.parse(transformed.code);
-            const providerNamespaces = new Set(
-              ast.body.flatMap((node) =>
-                node.type === "ImportDeclaration" &&
-                /\/(?:Provider|Local\/(?:ProviderLayer|RpcProvider|LocalProvider))\.[jt]s$/.test(
-                  String(node.source.value),
-                )
-                  ? node.specifiers
-                      .filter((specifier) => specifier.type === "ImportNamespaceSpecifier")
-                      .map((specifier) => specifier.local.name)
-                  : [],
-              ),
-            );
-            const providers = new Set<string>();
-            for (const node of ast.body) {
-              if (
-                node.type !== "ExportNamedDeclaration" ||
-                node.declaration?.type !== "VariableDeclaration"
-              )
-                continue;
-              for (const declaration of node.declaration.declarations) {
-                const init = declaration.init;
-                const body = init?.type === "ArrowFunctionExpression" ? init.body : init;
+            const parseModule = async (targetFile: string) => {
+              const original = readFileSync(targetFile, "utf8");
+              // Only actual infrastructure-provider factories are omitted. A runtime
+              // ConfigProvider is not excluded just because its name ends in Provider.
+              const transformed = await transformWithOxc(original, targetFile);
+              const ast = this.parse(transformed.code);
+              const providerNamespaces = new Set(
+                ast.body.flatMap((node) =>
+                  node.type === "ImportDeclaration" &&
+                  /\/(?:Provider|Local\/(?:ProviderLayer|RpcProvider|LocalProvider))(?:\.[jt]s)?$/.test(
+                    String(node.source.value),
+                  )
+                    ? node.specifiers
+                        .filter((specifier) => specifier.type === "ImportNamespaceSpecifier")
+                        .map((specifier) => specifier.local.name)
+                    : [],
+                ),
+              );
+              const providers = new Set<string>(
+                deploymentExports.get(relative(cloudflare, targetFile).replace(/\.ts$/, "")),
+              );
+              for (const node of ast.body) {
                 if (
-                  declaration.id.type === "Identifier" &&
-                  body?.type === "CallExpression" &&
-                  body.callee.type === "MemberExpression" &&
-                  body.callee.object.type === "Identifier" &&
-                  providerNamespaces.has(body.callee.object.name)
+                  node.type !== "ExportNamedDeclaration" ||
+                  node.declaration?.type !== "VariableDeclaration"
                 )
-                  providers.add(declaration.id.name);
+                  continue;
+                for (const declaration of node.declaration.declarations) {
+                  const init = declaration.init;
+                  const body = init?.type === "ArrowFunctionExpression" ? init.body : init;
+                  if (
+                    declaration.id.type === "Identifier" &&
+                    body?.type === "CallExpression" &&
+                    body.callee.type === "MemberExpression" &&
+                    body.callee.object.type === "Identifier" &&
+                    providerNamespaces.has(body.callee.object.name)
+                  )
+                    providers.add(declaration.id.name);
+                }
               }
-            }
+              return { ast, providers };
+            };
+            const getProviders = (targetFile: string) => {
+              let entry = providersCache.get(targetFile);
+              if (!entry) {
+                entry = parseModule(targetFile).then((module) => module.providers);
+                providersCache.set(targetFile, entry);
+              }
+              return entry;
+            };
+            const { ast, providers } = await parseModule(file);
+            providersCache.set(file, Promise.resolve(providers));
             const lines: string[] = [];
             const target = async (source: string) => {
               if (!source.startsWith(".")) {
@@ -116,25 +156,64 @@ export const alchemyRuntimeProjection = (): Plugin => {
               } else if (node.type === "ExportNamedDeclaration") {
                 if (node.declaration) {
                   const declaration = node.declaration;
-                  const names =
-                    declaration.type === "VariableDeclaration"
-                      ? declaration.declarations.map((value) => {
-                          if (value.id.type !== "Identifier")
-                            throw new TypeError(`Unsupported Alchemy export pattern in ${file}`);
-                          return value.id.name;
-                        })
-                      : (declaration.type === "FunctionDeclaration" ||
-                            declaration.type === "ClassDeclaration") &&
-                          declaration.id
-                        ? [declaration.id.name]
-                        : [];
+                  let names: string[];
+                  if (declaration.type === "VariableDeclaration") {
+                    const bindingNames = (
+                      pattern: (typeof declaration.declarations)[number]["id"],
+                    ): string[] => {
+                      switch (pattern.type) {
+                        case "Identifier":
+                          return [pattern.name];
+                        case "ObjectPattern":
+                          return pattern.properties.flatMap((property) =>
+                            property.type === "RestElement"
+                              ? bindingNames(property.argument)
+                              : bindingNames(property.value),
+                          );
+                        case "ArrayPattern":
+                          return pattern.elements.flatMap((element) =>
+                            !element
+                              ? []
+                              : element.type === "RestElement"
+                                ? bindingNames(element.argument)
+                                : bindingNames(element),
+                          );
+                        case "AssignmentPattern":
+                          return bindingNames(pattern.left);
+                      }
+                    };
+                    names = declaration.declarations.flatMap((value) => bindingNames(value.id));
+                  } else if (
+                    (declaration.type === "FunctionDeclaration" ||
+                      declaration.type === "ClassDeclaration") &&
+                    declaration.id
+                  ) {
+                    names = [declaration.id.name];
+                  } else {
+                    names = [];
+                  }
                   const kept = names.filter((name) => !providers.has(name));
                   if (kept.length)
                     lines.push(`export { ${kept.join(", ")} } from ${JSON.stringify(file)};`);
                 } else {
+                  let omitted: ReadonlySet<string> = providers;
+                  if (node.source && String(node.source.value).startsWith(".")) {
+                    const resolvedTarget = resolve(
+                      dirname(file),
+                      String(node.source.value).replace(/\.js$/, ".ts"),
+                    );
+                    if (resolvedTarget.startsWith(cloudflare + "/")) {
+                      if (excluded(resolvedTarget)) continue;
+                      omitted = await getProviders(resolvedTarget);
+                    } else {
+                      omitted = new Set();
+                    }
+                  } else if (node.source) {
+                    omitted = new Set();
+                  }
                   const kept = node.specifiers.filter(
                     (value) =>
-                      !providers.has(
+                      !omitted.has(
                         value.local.type === "Identifier"
                           ? value.local.name
                           : String(value.local.value),
@@ -157,6 +236,7 @@ export const alchemyRuntimeProjection = (): Plugin => {
           },
         },
         purePlugin(),
+        unreachableChunksPlugin(),
       ],
       build: {
         ssr: true,
@@ -186,7 +266,7 @@ export const alchemyRuntimeProjection = (): Plugin => {
     enforce: "pre",
     applyToEnvironment: (environment) => environment.name === "rsc" || environment.name === "ssr",
     resolveId(id) {
-      if (id !== "alchemy/Cloudflare" && !id.startsWith("alchemy/Cloudflare/")) return;
+      if (id !== "@alchemy.run/cloudflare" && !id.startsWith("@alchemy.run/cloudflare/")) return;
       const resolved = fileURLToPath(import.meta.resolve(id));
       const source = resolved.replace(join(root, "lib"), join(root, "src")).replace(/\.js$/, ".ts");
       if (!existsSync(source)) throw new TypeError(`Alchemy runtime module is missing: ${source}`);

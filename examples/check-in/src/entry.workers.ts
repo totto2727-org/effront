@@ -1,5 +1,5 @@
 import { makeApplicationHttpEffect } from "@effront/alchemy/cloudflare/application";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Effect } from "effect";
 import { makeCheckInStore } from "./features/check-in/data";
 import { CheckInStore } from "./features/check-in/services";

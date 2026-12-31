@@ -76,7 +76,7 @@ export const effrontAlchemy = (options: EffrontAlchemyOptions = {}): PluginOptio
       if (id !== resolvedEntryId) return;
       return [
         'import { env, WorkerEntrypoint } from "cloudflare:workers";',
-        'import { makeWorkerBridge } from "alchemy/Cloudflare/Workers";',
+        'import { makeWorkerBridge } from "@alchemy.run/cloudflare/Workers";',
         `import entrypoint from ${JSON.stringify(worker)};`,
         "const stack = { name: env.ALCHEMY_STACK_NAME, stage: env.ALCHEMY_STAGE };",
         'if (typeof stack.name !== "string" || !stack.name || typeof stack.stage !== "string" || !stack.stage) throw new TypeError("Effront requires Alchemy runtime stack bindings. Start the application with alchemy dev.");',

@@ -6,6 +6,7 @@
     "dev": "alchemy dev"
   },
   "dependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
     "@comark/react": "catalog:",
     "@effect/platform-browser": "catalog:",
     "@effront/alchemy": "workspace:*",

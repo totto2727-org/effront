@@ -5,8 +5,8 @@ import {
   Worker,
   WorkerEnvironment,
   WorkerExecutionContext,
-} from "alchemy/Cloudflare/Workers";
-import { CloudflareEnvironment } from "alchemy/Cloudflare";
+} from "@alchemy.run/cloudflare/Workers";
+import { CloudflareEnvironment } from "@alchemy.run/cloudflare";
 import { RuntimeContext } from "alchemy/RuntimeContext";
 import { Self } from "alchemy/Self";
 import { Context, Effect, Layer, Scope } from "effect";
