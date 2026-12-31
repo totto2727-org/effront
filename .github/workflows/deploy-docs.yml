@@ -19,7 +19,7 @@ jobs:
       name: ${{ github.ref == 'refs/heads/main' && 'docs-production' || 'docs-preview' }}
       url: ${{ steps.deploy.outputs.url }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@v7.0.1
       - uses: totto2727-org/monorepo/.github/actions/setup-nix@main
         with:
           dev-shell: ci
